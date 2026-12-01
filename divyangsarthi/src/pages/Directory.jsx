@@ -55,9 +55,7 @@ export default function Directory() {
 
     return (
         <section className="space-y-6">
-            <div>
-                <PageHeader eyebrow="Directory" title="Institute and professional directory" subtitle="Find institutes and professionals by location, role or name." />
-            </div>
+            <PageHeader eyebrow="Directory" title="Institute and professional directory" subtitle="Find institutes and professionals by location, role or name." />
 
             <div role="tablist" aria-label="Directory type" className="inline-flex gap-1 rounded-xl bg-slate-200/60 p-1">
                 {DIRECTORY_TABS.map(({ id, label }) => (

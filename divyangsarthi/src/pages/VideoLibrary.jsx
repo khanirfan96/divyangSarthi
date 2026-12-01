@@ -21,21 +21,11 @@ function Thumb({ src, title, playable }) {
   return (
     <div className="relative h-11 w-18 shrink-0 overflow-hidden rounded-lg">
       {!src || failed ? (
-        <div
-          aria-hidden="true"
-          className="flex h-full w-full items-center justify-center bg-linear-to-br from-indigo-100 to-violet-100 text-sm font-bold text-indigo-500"
-        >
+        <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-indigo-100 to-violet-100 text-sm font-bold text-indigo-500">
           {title?.trim()?.charAt(0)?.toUpperCase() || '?'}
         </div>
       ) : (
-        <img
-          src={src}
-          decoding="async"
-          alt=""
-          loading="lazy"
-          onError={() => setFailed(true)}
-          className="h-full w-full bg-slate-100 object-cover ring-1 ring-slate-200"
-        />
+        <img src={src} decoding="async" alt="title" loading="lazy" onError={() => setFailed(true)} className="h-full w-full bg-slate-100 object-cover ring-1 ring-slate-200" />
       )}
       {playable && (
         <span className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition group-hover:opacity-100">

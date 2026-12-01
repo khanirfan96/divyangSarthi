@@ -36,8 +36,6 @@ export function normalizeDirectory(raw, page) {
     }
   })
 
-//   const total = findNumber(raw, ['total', 'totalCount', 'total_count', 'totalItems', 'totalRecords', 'count'])
-//   const totalPages = findNumber(raw, ['totalPages', 'total_pages', 'pages']) ?? (total !== null ? Math.max(1, Math.ceil(total / PAGE_SIZE)) : null)
   const { total = null, totalPages = null } = raw?.meta ?? {}
   const hasNext = totalPages !== null ? page < totalPages : rows.length >= PAGE_SIZE
 

@@ -23,3 +23,8 @@ export const DIRECTORY_TABS = [
 ]
 
 export const LANGUAGES = ['English', 'Hindi']
+
+export const TOTAL_ALIASES = ['totalstudents', 'total_students', 'students', 'studentcount', 'totalstudent', 'total']
+
+export const LABEL_KEYS = ['label', 'name', 'category', 'type', 'gender', 'ageGroup', 'age_group', 'disability', '_id', 'key']
+export const VALUE_KEYS = ['count', 'value', 'total', 'students', 'totalStudents']

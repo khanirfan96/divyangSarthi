@@ -1,4 +1,4 @@
-export function findArray(value, preferredKeys = []) {
+function findArray(value, preferredKeys = []) {
   if (Array.isArray(value)) return value
   if (!value || typeof value !== 'object') return []
   for (const key of preferredKeys) {
@@ -17,7 +17,7 @@ export function findArray(value, preferredKeys = []) {
   return []
 }
 
-export function findObject(value, keys = []) {
+function findObject(value, keys = []) {
   if (!value || typeof value !== 'object') return {}
   for (const key of keys) {
     if (value[key] && typeof value[key] === 'object' && !Array.isArray(value[key])) return value[key]

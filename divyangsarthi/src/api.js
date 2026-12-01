@@ -5,8 +5,7 @@ import { PAGE_SIZE } from './constant/constant'
 const API_BASE = 'https://micro.backend.divyangsarthi.in'
 
 // Axios instance
-const apiClient = axios.create({
-  baseURL: API_BASE,
+const apiClient = axios.create({ baseURL: API_BASE,
   headers: {
     Accept: 'application/json',
   },
@@ -78,3 +77,9 @@ export const fetchVideoCatalog = ({ force = false } = {}) => cachedGet(API.video
 
 // Video Analytics
 export const fetchVideoAnalytics = ({ period = 'all', force = false } = {}) => cachedGet(API.videoAnalytics(period), force)
+
+// Impact dashboard. Deliberately not cached, so Refresh always hits the network.
+const get = (url) => ({ signal } = {}) => apiClient.get(url, { signal }).then((response) => response.data)
+export const fetchImpactSummary = get('/api/analytics/public/summary')
+export const fetchStateSummary = get('/api/analytics/public/state-summary')
+export const fetchDemographics = get('/api/analytics/demographics')

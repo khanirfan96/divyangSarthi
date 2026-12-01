@@ -38,7 +38,13 @@ const directoryRoute = createRoute({
   component: lazyRouteComponent(() => import('./pages/Directory')),
 })
 
-export const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([overviewRoute, videosRoute]), directoryRoute])
+const impactRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/impact',
+  component: lazyRouteComponent(() => import('./pages/ImpactDashboard')),
+})
+
+const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([overviewRoute, videosRoute]), directoryRoute, impactRoute])
 
 export const router = createRouter({
   routeTree,
