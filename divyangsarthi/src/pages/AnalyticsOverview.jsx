@@ -1,8 +1,9 @@
 import { Eye, Users, PlayCircle, Clock3 } from 'lucide-react'
-import StatCard from './StatCard'
-import StatusPanel from './StatusPanel'
-import { formatNumber } from '../utils'
+import StatCard from '../components/StatCard'
+import StatusPanel from '../components/StatusPanel'
+import { formatNumber } from '../components/utils'
 import { useDashboard } from '../context/dashboardContext'
+import PageHeader from '../components/PageHeader'
 
 
 
@@ -25,9 +26,7 @@ export default function AnalyticsOverview() {
   return <section className="space-y-8">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">Overview</p>
-        <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Analytics overview</h2>
-        <p className="mt-1 text-sm text-slate-500">A snapshot of visitors and video engagement.</p>
+        <PageHeader eyebrow="Overview" title="Analytics overview" subtitle="A snapshot of visitors and video engagement." />
       </div>
       <div role="group" aria-label="Video analytics period" className="inline-flex w-fit rounded-xl bg-slate-200/60 p-1">
         {periods.map(({ key, label }) => (

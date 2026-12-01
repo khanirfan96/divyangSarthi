@@ -1,9 +1,4 @@
-const tones = {
-  indigo: 'bg-indigo-50 text-indigo-600 ring-indigo-100',
-  emerald: 'bg-emerald-50 text-emerald-600 ring-emerald-100',
-  amber: 'bg-amber-50 text-amber-600 ring-amber-100',
-  sky: 'bg-sky-50 text-sky-600 ring-sky-100',
-}
+import { tones } from "../constant/constant";
 
 export default function StatCard({ label, value, hint, icon: Icon, tone = 'indigo' }) {
   return <article className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">

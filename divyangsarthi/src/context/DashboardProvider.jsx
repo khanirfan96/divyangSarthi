@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { fetchVideoAnalytics, fetchVideoCatalog, fetchVisitorStats } from '../api'
 import { useResource } from '../hooks/useResource'
 import { DashboardContext } from './dashboardContext'
-import { getTopStates, getVideoAnalytics, getVideoSummary, getVisitorStatsByParam } from '../utils'
+import { getTopStates, getVideoAnalytics, getVideoSummary, getVisitorStatsByParam } from '../components/utils'
 import { PERIODS } from '../constant/constant'
 
 export function DashboardProvider({ children }) {

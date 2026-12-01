@@ -2,9 +2,11 @@ import { useRef, useState } from 'react'
 import { Search, ArrowUpDown, Play } from 'lucide-react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useVideoLibrary } from '../hooks/useVideoLibrary'
-import StatusPanel from './StatusPanel'
-import { formatNumber, formatDuration } from '../utils'
+import StatusPanel from '../components/StatusPanel'
+import { formatNumber, formatDuration } from '../components/utils'
 import VideoModal from './VideoModal'
+import { LANGUAGES } from '../constant/constant'
+import PageHeader from '../components/PageHeader'
 
 const COLUMNS = '2.4fr 1fr 1.2fr 1fr 1.2fr'
 
@@ -69,9 +71,7 @@ export default function VideoLibrary() {
 
       {/* Header */}
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">Content</p>
-        <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Video library</h2>
-        <p className="mt-1 text-sm text-slate-500">Search videos and compare their analytics.</p>
+       <PageHeader eyebrow="Content" title="Video library" subtitle="Search videos and compare their analytics." />
       </div>
 
       {/* Search and filters */}
@@ -104,8 +104,7 @@ export default function VideoLibrary() {
           className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
         >
           <option value="all">All languages</option>
-          <option value="english">English</option>
-          <option value="hindi">Hindi</option>
+          {LANGUAGES.map((l) => <option key={l} value={l.toLowerCase()}>{l}</option>)}
         </select>
 
         <button
@@ -204,15 +203,11 @@ export default function VideoLibrary() {
                       </div>
 
                       <div role="cell" className={`px-4 text-right tabular-nums ${video.views === null ? 'text-slate-400' : 'font-semibold text-slate-800'}`}>
-                        {video.views === null
-                          ? 'N/A'
-                          : formatNumber(video.views)}
+                        {formatNumber(video.views)}
                       </div>
 
                       <div role="cell" className={`px-5 text-right tabular-nums ${video.averageWatchTime == null ? 'text-slate-400' : 'text-slate-700'}`}>
-                        {video.averageWatchTime == null
-                          ? 'N/A'
-                          : formatDuration(video.averageWatchTime)}
+                        {formatDuration(video.averageWatchTime)}
                       </div>
                     </div>
                   )

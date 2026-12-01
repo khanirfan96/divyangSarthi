@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { formatNumber, formatDuration } from '../utils'
+import { formatNumber, formatDuration } from '../components/utils'
 
 function getYouTubeEmbed(url) {
   const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/)
@@ -96,7 +96,7 @@ export default function VideoModal({ video, onClose }) {
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
             <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700 ring-1 ring-indigo-100">{video.language}</span>
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">
-              {typeof video.category === 'object' ? video.category?.name || 'N/A' : video.category}
+              {video.category}
             </span>
             <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700 ring-1 ring-emerald-100">
               {formatNumber(video.views)} views

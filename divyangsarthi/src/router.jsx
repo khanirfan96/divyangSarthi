@@ -1,0 +1,49 @@
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from '@tanstack/react-router'
+import AnalyticsOverview from './pages/AnalyticsOverview'
+import MainLayout from './layouts/Mainlayout'
+import PageSkeleton from './components/PageSkeleton'
+import NotFound from './pages/NotFound'
+import { validateDirectorySearch } from './directory/searchSchema'
+import DashboardLayout from './layouts/DashboardLayout'
+
+const rootRoute = createRootRoute({
+  component: MainLayout,
+  notFoundComponent: NotFound,
+})
+
+const dashboardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'dashboard', // pathless layout: shares one provider, adds no URL segment
+  component: DashboardLayout,
+})
+
+const overviewRoute = createRoute({
+  getParentRoute: () => dashboardRoute,
+  path: '/',
+  component: AnalyticsOverview,
+})
+
+const videosRoute = createRoute({
+  getParentRoute: () => dashboardRoute,
+  path: '/videos',
+  // Loaded only when the route is opened (keeps the first load smaller)
+  component: lazyRouteComponent(() => import('./pages/VideoLibrary')),
+})
+
+const directoryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/directory',
+  // tab, filters and page live in the URL: /directory?tab=professionals&state=Kerala&page=2
+  validateSearch: validateDirectorySearch,
+  component: lazyRouteComponent(() => import('./pages/Directory')),
+})
+
+export const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([overviewRoute, videosRoute]), directoryRoute])
+
+export const router = createRouter({
+  routeTree,
+  defaultPreload: 'intent', // start loading a page when its link is hovered/focused
+  defaultPendingComponent: PageSkeleton,
+  defaultPendingMs: 150,
+  scrollRestoration: true,
+})

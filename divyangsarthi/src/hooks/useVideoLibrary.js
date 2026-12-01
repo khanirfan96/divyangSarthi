@@ -1,16 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useDebounce } from './useDebounce'
 import { useDashboard } from '../context/dashboardContext'
-import { getCatalogByLanguage, normalizeCatalogVideo, getVideoId, getVideoViews, getAverageWatchTime } from '../utils'
-
-const LANGUAGES = ['English', 'Hindi']
+import { getCatalogByLanguage, normalizeCatalogVideo, getVideoId, getVideoViews, getAverageWatchTime } from '../components/utils'
+import { LANGUAGES } from '../constant/constant'
 
 export function useVideoLibrary() {
   const { catalog, videoRecords } = useDashboard()
   const [search, setSearch] = useState('')
   const [language, setLanguage] = useState('all')
   const [sort, setSort] = useState('desc')
-  const debouncedSearch = useDebounce(search, 300)
+  const debouncedSearch = useDebounce(search)
 
   // One Map (O(A)) + one lookup per video (O(C)); runs only when data changes.
   const joinedVideos = useMemo(() => {
