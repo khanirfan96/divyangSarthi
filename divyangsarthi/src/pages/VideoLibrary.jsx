@@ -7,6 +7,7 @@ import { formatNumber, formatDuration } from '../components/utils'
 import VideoModal from './VideoModal'
 import { LANGUAGES } from '../constant/constant'
 import PageHeader from '../components/PageHeader'
+import TrendingVideos from '../components/TrendingVideos'
 
 const COLUMNS = '2.4fr 1fr 1.2fr 1fr 1.2fr'
 
@@ -61,7 +62,9 @@ export default function VideoLibrary() {
 
       {/* Header */}
       <div>
-       <PageHeader eyebrow="Content" title="Video library" subtitle="Search videos and compare their analytics." />
+        <PageHeader eyebrow="Content" title="Video library" subtitle="Trending videos and the full content library." />
+        <TrendingVideos />
+        <h2 className="text-lg font-semibold text-slate-900 pt-6">Content video library</h2>
       </div>
 
       {/* Search and filters */}

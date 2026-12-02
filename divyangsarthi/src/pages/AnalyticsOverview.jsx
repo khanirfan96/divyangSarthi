@@ -4,8 +4,7 @@ import StatusPanel from '../components/StatusPanel'
 import { formatNumber } from '../components/utils'
 import { useDashboard } from '../context/dashboardContext'
 import PageHeader from '../components/PageHeader'
-
-
+import SegmentedControl from '../components/SegmentedControl'
 
 export default function AnalyticsOverview() {
   const {
@@ -17,29 +16,16 @@ export default function AnalyticsOverview() {
   const maxViews = Math.max(...topStates.map((s) => s.views), 1)
 
   const cards = [
-  { source: visitor, label: 'Total visitors', value: formatNumber(visitorTotals.visitors), icon: Users, tone: 'indigo' },
-  { source: visitor, label: 'Total page views', value: formatNumber(visitorTotals.pageViews), icon: Eye, tone: 'sky' },
-  { source: analytics, label: 'Total video views', value: formatNumber(videoSummary.totalViews), icon: PlayCircle, tone: 'emerald' },
-  { source: analytics, label: 'Total watch hours', value: `${formatNumber(videoSummary.totalWatchTimeHrs)} hrs`, icon: Clock3, tone: 'amber' },
-]
+    { source: visitor, label: 'Total visitors', value: formatNumber(visitorTotals.visitors), icon: Users, tone: 'indigo' },
+    { source: visitor, label: 'Total page views', value: formatNumber(visitorTotals.pageViews), icon: Eye, tone: 'sky' },
+    { source: analytics, label: 'Total video views', value: formatNumber(videoSummary.totalViews), icon: PlayCircle, tone: 'emerald' },
+    { source: analytics, label: 'Total watch hours', value: `${formatNumber(videoSummary.totalWatchTimeHrs)} hrs`, icon: Clock3, tone: 'amber' },
+  ]
 
   return <section className="space-y-8">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
-        <PageHeader eyebrow="Overview" title="Analytics overview" subtitle="A snapshot of visitors and video engagement." />
-      </div>
-      <div role="group" aria-label="Video analytics period" className="inline-flex w-fit rounded-xl bg-slate-200/60 p-1">
-        {periods.map(({ key, label }) => (
-          <button
-            key={key}
-            onClick={() => setPeriodKey(key)}
-            aria-pressed={period.key === key}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${period.key === key ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <PageHeader eyebrow="Overview" title="Analytics overview" subtitle="A snapshot of visitors and video engagement." />
+      <SegmentedControl toggle label="Video analytics period" items={periods.map(({ key, label }) => ({ id: key, label }))} value={period.key} onChange={setPeriodKey} />
     </div>
 
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

@@ -1,11 +1,13 @@
 
 import axios from 'axios'
 import { PAGE_SIZE } from './constant/constant'
+import { findArray, getVideoViews, normalizeVideo } from './components/utils'
 
 const API_BASE = 'https://micro.backend.divyangsarthi.in'
 
 // Axios instance
-const apiClient = axios.create({ baseURL: API_BASE,
+const apiClient = axios.create({
+  baseURL: API_BASE,
   headers: {
     Accept: 'application/json',
   },
@@ -48,7 +50,7 @@ export const fetchDirectoryFilters = ({ type = 'institutes', state = '' } = {}) 
 }
 
 // Directory API
-export async function fetchDirectory( { type, page, state, district, role, search }, signal ) {
+export async function fetchDirectory({ type, page, state, district, role, search }, signal) {
   const params = { page, limit: PAGE_SIZE, state, district, role, search }
 
   // Remove empty or undefined parameters
@@ -83,3 +85,30 @@ const get = (url) => ({ signal } = {}) => apiClient.get(url, { signal }).then((r
 export const fetchImpactSummary = get('/api/analytics/public/summary')
 export const fetchStateSummary = get('/api/analytics/public/state-summary')
 export const fetchDemographics = get('/api/analytics/demographics')
+
+
+// Trending: one cached request per language, so a tab that has loaded never refetches.
+// Loaded items are also kept by id, as the fallback for the detail page.
+const trendingById = new Map()
+export const fetchTrending = (language) =>
+  cachedGet(`/api/content/videos/trending?limit=10&language=${language}`).then((raw) => {
+    const videos = findArray(raw).map((item) => normalizeVideo(item, language))
+    videos.forEach((video) => video.id && trendingById.set(video.id, video))
+    return videos
+  })
+
+// Detail: if the request fails, use the item already loaded in the trending cache before giving up
+export const fetchVideo = (id) =>
+  cachedGet(`/api/content/videos/${encodeURIComponent(id)}`)
+    .then((raw) => normalizeVideo(raw?.data ?? raw, ''))
+    .catch((error) => trendingById.get(id) ?? Promise.reject(error))
+
+// Watch counts: fetched once per session and kept as Map(resourceId -> count). A failure is not cached.
+let watchCounts
+export const fetchWatchCounts = () =>
+(watchCounts ??= apiClient.get('/api/analytics/video/public/watch-counts')
+  .then(({ data }) => new Map(findArray(data).map((r) => [String(r.resourceId), getVideoViews(r)])))
+  .catch((error) => { watchCounts = null; throw error }))
+
+// Events / workshops / podcasts: cached by type
+export const fetchEvents = (type) => cachedGet(`/api/admin/events/getevents/${type}`)

@@ -6,6 +6,7 @@ import Pagination from '../components/Pagination'
 import StatusPanel from '../components/StatusPanel'
 import { DIRECTORY_TABS } from '../constant/constant'
 import PageHeader from '../components/PageHeader'
+import SegmentedControl from '../components/SegmentedControl'
 
 const route = getRouteApi('/directory')
 const dash = <span className="text-slate-300">—</span>
@@ -56,22 +57,7 @@ export default function Directory() {
     return (
         <section className="space-y-6">
             <PageHeader eyebrow="Directory" title="Institute and professional directory" subtitle="Find institutes and professionals by location, role or name." />
-
-            <div role="tablist" aria-label="Directory type" className="inline-flex gap-1 rounded-xl bg-slate-200/60 p-1">
-                {DIRECTORY_TABS.map(({ id, label }) => (
-                    <button
-                        key={id}
-                        role="tab"
-                        id={`dir-tab-${id}`}
-                        aria-selected={type === id}
-                        aria-controls="dir-panel"
-                        onClick={() => onTabChange(id)}
-                        className={`rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${type === id ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
-                    >
-                        {label}
-                    </button>
-                ))}
-            </div>
+            <SegmentedControl name="dir" label="Directory type" items={DIRECTORY_TABS} value={type} onChange={onTabChange} />
 
             <DirectoryFilters type={type} values={query} onChange={onFilterChange} />
 

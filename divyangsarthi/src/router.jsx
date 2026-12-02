@@ -44,7 +44,19 @@ const impactRoute = createRoute({
   component: lazyRouteComponent(() => import('./pages/ImpactDashboard')),
 })
 
-const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([overviewRoute, videosRoute]), directoryRoute, impactRoute])
+const videoRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/video/$id',
+  component: lazyRouteComponent(() => import('./pages/VideoDetail')),
+})
+
+const eventsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/events',
+  component: lazyRouteComponent(() => import('./pages/Events')),
+})
+
+const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([overviewRoute, videosRoute]), directoryRoute, impactRoute, videoRoute, eventsRoute])
 
 export const router = createRouter({
   routeTree,

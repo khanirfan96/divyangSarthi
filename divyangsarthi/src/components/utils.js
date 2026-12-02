@@ -1,4 +1,4 @@
-function findArray(value, preferredKeys = []) {
+export function findArray(value, preferredKeys = []) {
   if (Array.isArray(value)) return value
   if (!value || typeof value !== 'object') return []
   for (const key of preferredKeys) {
@@ -99,7 +99,7 @@ export function getVideoId(record) {
 }
 
 export function getVideoViews(record) {
-  return toNumber(firstDefined(record?.views, record?.totalViews, record?.total_views, record?.viewCount, record?.view_count, record?.videoViews))
+  return toNumber(firstDefined(record?.views, record?.watchCount, record?.count, record?.totalViews, record?.total_views, record?.viewCount, record?.view_count, record?.videoViews))
 }
 
 export function getAverageWatchTime(record) {
@@ -136,7 +136,7 @@ export function getCatalogByLanguage(payload, language) {
 
 function findVideoUrl(video) {
   // 1) common explicit field names
-  for (const key of ['videoUrl', 'video_url', 'videoLink', 'video_link', 'videoSrc', 'hlsUrl', 'streamUrl']) {
+  for (const key of ['video', 'youtubeUrl', 'videoUrl', 'video_url', 'videoLink', 'video_link', 'videoSrc', 'hlsUrl', 'streamUrl']) {
     const value = video?.[key]
     if (typeof value === 'string' && /^https?:\/\//i.test(value)) return value
   }
@@ -158,13 +158,19 @@ function findVideoUrl(video) {
 
 export function normalizeCatalogVideo(video, language) {
   return {
-    id: String(firstDefined(video._id, video.id, video.videoId, video.video_id, '')),
+    id: String(firstDefined(video._id, video.id, video.videoId, video.video_id, video.resourceId) ?? ''),
     title: firstDefined(video.title, video.name, video.videoTitle, video.video_title, 'Untitled video'),
     language,
     category: String(firstDefined(video.category?.name, video.categoryName, video.category, video.genre, 'N/A')),
     videoUrl: findVideoUrl(video),
   }
 }
+
+export const normalizeVideo = (item, language) => ({
+  ...normalizeCatalogVideo(item, firstDefined(item.language, language)),
+  thumbnail: firstDefined(item.thumbnail, item.thumbnailUrl, item.image) ?? null,
+  views: getVideoViews(item),
+})
 
 const PARAM_TO_STATS_KEY = {
   all: 'today',
@@ -181,6 +187,11 @@ export function getVisitorStatsByParam(statsPayload, param) {
     visitors: section.visitors ?? null,
     pageViews: section.pageViews ?? null,
   }
+}
+
+export const formatDate = (value) => {
+  const date = new Date(value)
+  return Number.isNaN(+date) ? '' : date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 
