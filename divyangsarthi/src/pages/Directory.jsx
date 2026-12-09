@@ -67,13 +67,7 @@ export default function Directory() {
                 ) : (
                     <>
                         <DataTable caption={`${type} directory`} columns={columnsByType[type]} rows={rows} loading={loading} />
-                        <Pagination
-                            page={query.page}
-                            totalPages={directory.data?.totalPages}
-                            hasNext={Boolean(directory.data?.hasNext)}
-                            disabled={loading}
-                            onChange={onPageChange}
-                        />
+                        <Pagination page={query.page} totalPages={directory.data?.totalPages} hasNext={Boolean(directory.data?.hasNext)} disabled={loading} onChange={onPageChange} />
                     </>
                 )}
             </div>
