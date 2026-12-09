@@ -48,10 +48,8 @@ export default function Directory() {
     const rows = directory.data?.rows ?? []
 
     // Any filter change resets to page 1 (page is removed from the URL)
-    const onFilterChange = (patch, options) =>
-        navigate({ search: (prev) => ({ ...prev, ...clean(patch), page: undefined }), replace: options?.replace })
-    const onTabChange = (id) =>
-        navigate({ search: (prev) => ({ ...prev, tab: id === 'institutes' ? undefined : id, role: undefined, page: undefined }) })
+    const onFilterChange = (patch, options) => navigate({ search: (prev) => ({ ...prev, ...clean(patch), page: undefined }), replace: options?.replace })
+    const onTabChange = (id) => navigate({ search: (prev) => ({ ...prev, tab: id === 'institutes' ? undefined : id, role: undefined, page: undefined }) })
     const onPageChange = (page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })
 
     return (

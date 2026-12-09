@@ -1,17 +1,13 @@
-import { Eye, Users, PlayCircle, Clock3 } from 'lucide-react'
+import { Clock3, Eye, PlayCircle, Users } from 'lucide-react'
+import PageHeader from '../components/PageHeader'
+import SegmentedControl from '../components/SegmentedControl'
 import StatCard from '../components/StatCard'
 import StatusPanel from '../components/StatusPanel'
 import { formatNumber } from '../components/utils'
 import { useDashboard } from '../context/dashboardContext'
-import PageHeader from '../components/PageHeader'
-import SegmentedControl from '../components/SegmentedControl'
 
 export default function AnalyticsOverview() {
-  const {
-    periods, period, setPeriodKey,
-    visitor, visitorTotals,
-    analytics, videoSummary, topStates,
-  } = useDashboard()
+  const { periods, period, setPeriodKey, visitor, visitorTotals, analytics, videoSummary, topStates } = useDashboard()
 
   const maxViews = Math.max(...topStates.map((s) => s.views), 1)
 

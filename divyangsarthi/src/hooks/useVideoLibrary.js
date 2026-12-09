@@ -19,8 +19,7 @@ export function useVideoLibrary() {
       const id = getVideoId(record)
       if (id) analyticsMap.set(id, record)
     }
-    return LANGUAGES.flatMap((lang) =>
-      getCatalogByLanguage(catalog.data, lang).map((item) => {
+    return LANGUAGES.flatMap((lang) => getCatalogByLanguage(catalog.data, lang).map((item) => {
         const video = normalizeCatalogVideo(item, lang)
         const record = analyticsMap.get(video.id)
         return {
@@ -40,8 +39,7 @@ export function useVideoLibrary() {
     )
   }, [joinedVideos, debouncedSearch, language])
 
-  const videos = useMemo(
-    () => [...filteredVideos].sort((a, b) => {
+  const videos = useMemo(() => [...filteredVideos].sort((a, b) => {
       if (a.views === null && b.views === null) return a.title.localeCompare(b.title)
       if (a.views === null) return 1
       if (b.views === null) return -1
