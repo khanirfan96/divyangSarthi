@@ -48,10 +48,8 @@ export default function Directory() {
     const rows = directory.data?.rows ?? []
 
     // Any filter change resets to page 1 (page is removed from the URL)
-    const onFilterChange = (patch, options) =>
-        navigate({ search: (prev) => ({ ...prev, ...clean(patch), page: undefined }), replace: options?.replace })
-    const onTabChange = (id) =>
-        navigate({ search: (prev) => ({ ...prev, tab: id === 'institutes' ? undefined : id, role: undefined, page: undefined }) })
+    const onFilterChange = (patch, options) => navigate({ search: (prev) => ({ ...prev, ...clean(patch), page: undefined }), replace: options?.replace })
+    const onTabChange = (id) => navigate({ search: (prev) => ({ ...prev, tab: id === 'institutes' ? undefined : id, role: undefined, page: undefined }) })
     const onPageChange = (page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })
 
     return (
@@ -69,13 +67,7 @@ export default function Directory() {
                 ) : (
                     <>
                         <DataTable caption={`${type} directory`} columns={columnsByType[type]} rows={rows} loading={loading} />
-                        <Pagination
-                            page={query.page}
-                            totalPages={directory.data?.totalPages}
-                            hasNext={Boolean(directory.data?.hasNext)}
-                            disabled={loading}
-                            onChange={onPageChange}
-                        />
+                        <Pagination page={query.page} totalPages={directory.data?.totalPages} hasNext={Boolean(directory.data?.hasNext)} disabled={loading} onChange={onPageChange} />
                     </>
                 )}
             </div>
