@@ -98,29 +98,17 @@ export default function VideoLibrary() {
           {LANGUAGES.map((l) => <option key={l} value={l.toLowerCase()}>{l}</option>)}
         </select>
 
-        <button
-          onClick={() =>
-            library.setSort(
-              library.sort === 'asc' ? 'desc' : 'asc'
-            )
-          }
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95"
-        >
+        <button className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95"
+          onClick={() => library.setSort( library.sort === 'asc' ? 'desc' : 'asc' )}
+         >
           <ArrowUpDown size={16} />
 
-          {library.sort === 'asc'
-            ? 'Views: low to high'
-            : 'Views: high to low'}
+          {library.sort === 'asc' ? 'Views: low to high' : 'Views: high to low'}
         </button>
       </div>
 
       {/* Video table */}
-      <StatusPanel
-        status={library.catalog.status}
-        error={library.catalog.error}
-        onRetry={library.catalog.retry}
-        empty={isEmpty}
-      >
+      <StatusPanel status={library.catalog.status} error={library.catalog.error} onRetry={library.catalog.retry} empty={isEmpty} >
 
         <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
 
@@ -137,11 +125,7 @@ export default function VideoLibrary() {
             <div role="table" aria-label="Videos with analytics" className="min-w-180">
 
               {/* Header uses the same grid as the rows so columns align */}
-              <div
-                role="row"
-                className="sticky top-0 z-10 grid items-center border-b border-slate-100 bg-slate-50/95 text-xs font-semibold uppercase tracking-wider text-slate-500 backdrop-blur"
-                style={{ gridTemplateColumns: COLUMNS }}
-              >
+              <div role="row" style={{ gridTemplateColumns: COLUMNS }} className="sticky top-0 z-10 grid items-center border-b border-slate-100 bg-slate-50/95 text-xs font-semibold uppercase tracking-wider text-slate-500 backdrop-blur" >
                 <div role="columnheader" className="px-5 py-3">Title</div>
                 <div role="columnheader" className="px-4 py-3">Language</div>
                 <div role="columnheader" className="px-4 py-3">Category</div>
@@ -149,33 +133,16 @@ export default function VideoLibrary() {
                 <div role="columnheader" className="px-5 py-3 text-right">Avg. watch time</div>
               </div>
 
-              <div
-                role="rowgroup"
-                style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative' }}
-              >
-                {virtualRows.map((virtualRow) => {
-                  const video = library.videos[virtualRow.index]
-
+              <div role="rowgroup" style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative' }}>
+                {virtualRows.map((virtualRow) => { const video = library.videos[virtualRow.index]
                   return (
-                    <div
-                      role="row"
-                      key={video.id || `${video.title}-${virtualRow.index}`}
-                      onClick={() => video.videoUrl && setSelected(video)}
+                    <div role="row" key={video.id || `${video.title}-${virtualRow.index}`} onClick={() => video.videoUrl && setSelected(video)}
                       className={`group absolute left-0 top-0 grid w-full items-center border-b border-slate-100 text-sm transition-colors hover:bg-indigo-50/40 ${video.videoUrl ? 'cursor-pointer' : ''}`}
-                      style={{
-                        height: `${virtualRow.size}px`,
-                        transform: `translateY(${virtualRow.start}px)`,
-                        gridTemplateColumns: COLUMNS,
-                      }}
+                      style={{ height: `${virtualRow.size}px`, transform: `translateY(${virtualRow.start}px)`, gridTemplateColumns: COLUMNS }}
                     >
                       <div role="cell" className="flex min-w-0 items-center px-5">
-                        <button
-                          type="button"
-                          disabled={!video.videoUrl}
-                          onClick={(e) => { e.stopPropagation(); setSelected(video) }}
-                          aria-label={video.videoUrl ? `Play ${video.title}` : undefined}
-                          className="flex min-w-0 items-center gap-3 rounded-lg text-left disabled:cursor-default"
-                        >
+                        <button type="button" disabled={!video.videoUrl} onClick={(e) => { e.stopPropagation(); setSelected(video) }} aria-label={video.videoUrl ? `Play ${video.title}` : undefined}
+                          className="flex min-w-0 items-center gap-3 rounded-lg text-left disabled:cursor-default" >
                           <Thumb src={video.thumbnail} title={video.title} playable={!!video.videoUrl} />
                           <span className="truncate font-medium text-slate-900 transition-colors group-hover:text-indigo-700" title={video.title}>
                             {video.title}

@@ -105,7 +105,7 @@ export default function LandingPage() {
             </div>
 
             <div className="pm-banner-image" aria-label="Image of Prime Minister Narendra Modi addressing the Divyang community" >
-                <img src="https://d3f1x00603sllf.cloudfront.net/portal-content/banner/PM-Image.webp" alt="Prime Minister Narendra Modi Image" width={450} height={450} loading="eager" decoding="async" tabIndex={0} className="h-auto max-w-full object-contain"
+                <img src="https://d3f1x00603sllf.cloudfront.net/portal-content/banner/PM-Image.webp" alt="Prime Minister Narendra Modi Image" loading="eager" decoding="async" tabIndex={0} className="w-full h-auto object-contain"
                 />
             </div>
         </div>
@@ -176,15 +176,7 @@ function CollaborationStats() {
                 )}
 
                 {stateSummary.status === 'success' && (filtered.length ? (
-                    <Carousel
-                        key={search} // a new search starts from the first page
-                        items={filtered}
-                        getKey={(s) => s.id}
-                        renderItem={(s) => <StateCard state={s} />}
-                        perView={STATE_CARD_PER_VIEW}
-                        variant="footer"
-                        label="states"
-                    />
+                    <Carousel key={search} items={filtered} getKey={(s) => s.id} renderItem={(s) => <StateCard state={s} />} perView={STATE_CARD_PER_VIEW} variant="footer" label="states" />
                 ) : (
                     <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">No state matches "{query.trim()}".</p>
                 ))}
