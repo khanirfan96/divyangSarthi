@@ -74,6 +74,12 @@ export async function fetchDirectory({ type, page, state, district, role, search
 // Visitor Stats
 export const fetchVisitorStats = ({ force = false } = {}) => cachedGet(API.visitorStats, force)
 
+// Public platform summary (landing page stats). Cached; the Impact dashboard uses the uncached fetchImpactSummary.
+export const fetchPublicSummary = ({ force = false } = {}) => cachedGet('/api/analytics/public/summary', force)
+
+// State-wise counts (landing page collaboration cards). Cached; the Impact dashboard uses fetchStateSummary.
+export const fetchPublicStateSummary = ({ force = false } = {}) => cachedGet('/api/analytics/public/state-summary', force)
+
 // Video Catalog
 export const fetchVideoCatalog = ({ force = false } = {}) => cachedGet(API.videoCatalog, force)
 

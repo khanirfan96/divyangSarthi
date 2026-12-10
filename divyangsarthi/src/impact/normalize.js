@@ -140,3 +140,22 @@ export function normalizeDemographics(raw) {
     age: findGroup(data, /^age|age[_\s-]?group/i).sort(byLeadingNumber),
   }
 }
+/* ---------- landing page: state collaboration cards ---------- */
+
+const PROFESSIONAL_FIELDS = ['Educator', 'individualEducators', 'speechTherapists', 'physioTherapists', 'psychologists', 'occupationalTherapists']
+
+// { "punjab": { Institute, Educator, Parent: {...}, Student, ... } } -> [{ id, name, pwids, institutions, professionals, parents }]
+export function normalizeStateCards(raw) {
+  return Object.entries(root(raw))
+    .filter(([, value]) => value && typeof value === 'object' && !Array.isArray(value))
+    .map(([key, s]) => ({
+      id: key,
+      name: titleCase(key),
+      pwids: num(s.Student),
+      institutions: toNumber(s.Institute) ?? (Array.isArray(s.institutes) ? s.institutes.length : 0),
+      professionals: PROFESSIONAL_FIELDS.reduce((sum, field) => sum + num(s[field]), 0),
+      parents: typeof s.Parent === 'object'
+        ? num(s.Parent?.parentsWithOrganisation) + num(s.Parent?.parentsWithoutOrganisation)
+        : num(s.Parent),
+    }))
+}

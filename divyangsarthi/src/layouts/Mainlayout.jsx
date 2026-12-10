@@ -8,10 +8,10 @@ export default function MainLayout() {
           Skip to content
         </a>
         <Navbar />
-        <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <main id="main" className="mx-auto w-full max-w-full flex-1">
           <Outlet />
         </main>
-        <footer className="mx-auto w-full max-w-7xl px-4 pb-8 pt-4 text-center text-xs text-slate-400 sm:px-6 lg:px-8">Divyang Sarthi</footer>
+        <footer className="mx-auto w-full max-w-full text-center text-xs text-slate-400">Divyang Sarthi</footer>
       </div>
   )
 }

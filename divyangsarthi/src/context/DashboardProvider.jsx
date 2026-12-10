@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { fetchVideoAnalytics, fetchVideoCatalog, fetchVisitorStats } from '../api'
+import { fetchPublicStateSummary, fetchPublicSummary, fetchVideoAnalytics, fetchVideoCatalog, fetchVisitorStats } from '../api'
 import { useResource } from '../hooks/useResource'
 import { DashboardContext } from './dashboardContext'
 import { getTopStates, getVideoAnalytics, getVideoSummary, getVisitorStatsByParam } from '../components/utils'
@@ -18,6 +18,8 @@ export function DashboardProvider({ children }) {
 
     const allAnalytics = useResource((force) => fetchVideoAnalytics({ period: 'all', force }), [])
     const catalog = useResource((force) => fetchVideoCatalog({ force }), [])
+    const summary = useResource((force) => fetchPublicSummary({ force }), [])
+    const stateSummary = useResource((force) => fetchPublicStateSummary({ force }), [])
 
     const visitorTotals = useMemo(
         () => (visitor.data ? getVisitorStatsByParam(visitor.data, period.param) : {}),
@@ -28,8 +30,8 @@ export function DashboardProvider({ children }) {
     const videoRecords = useMemo(() => (allAnalytics.data ? getVideoAnalytics(allAnalytics.data) : []), [allAnalytics.data])
 
     const value = useMemo(
-        () => ({ periods: PERIODS, period, setPeriodKey, visitor, visitorTotals, analytics, videoSummary, topStates, videoRecords, catalog }),
-        [period, visitor, visitorTotals, analytics, videoSummary, topStates, videoRecords, catalog],
+        () => ({ periods: PERIODS, period, setPeriodKey, visitor, visitorTotals, analytics, videoSummary, topStates, videoRecords, catalog, summary, stateSummary }),
+        [period, visitor, visitorTotals, analytics, videoSummary, topStates, videoRecords, catalog, summary, stateSummary],
     )
 
     return <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>

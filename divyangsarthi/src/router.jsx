@@ -5,6 +5,7 @@ import PageSkeleton from './components/PageSkeleton'
 import NotFound from './pages/NotFound'
 import { validateDirectorySearch } from './directory/searchSchema'
 import DashboardLayout from './layouts/DashboardLayout'
+import LandingPage from './pages/LandingPage'
 
 const rootRoute = createRootRoute({
   component: MainLayout,
@@ -17,10 +18,16 @@ const dashboardRoute = createRoute({
   component: DashboardLayout,
 })
 
-const overviewRoute = createRoute({
+const dashRoute = createRoute({
   getParentRoute: () => dashboardRoute,
   path: '/',
-  component: AnalyticsOverview,
+  component: LandingPage,
+})
+
+const overviewRoute = createRoute({
+  getParentRoute: () => dashboardRoute,
+  path: '/overview',
+  component:  lazyRouteComponent(() => import('./pages/AnalyticsOverview')),
 })
 
 const videosRoute = createRoute({
@@ -56,7 +63,7 @@ const eventsRoute = createRoute({
   component: lazyRouteComponent(() => import('./pages/Events')),
 })
 
-const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([overviewRoute, videosRoute]), directoryRoute, impactRoute, videoRoute, eventsRoute])
+const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([dashRoute, overviewRoute, videosRoute]), directoryRoute, impactRoute, videoRoute, eventsRoute])
 
 export const router = createRouter({
   routeTree,
