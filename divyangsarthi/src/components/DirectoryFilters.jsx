@@ -21,14 +21,7 @@ function TextFilter({ id, label, value, onCommit, placeholder, minLength = 0, wi
         <Field id={id} label={label} hint={tooShort ? `Type at least ${minLength} characters to search` : null}>
             <div className="relative">
                 {withIcon && <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />}
-                <input
-                    id={id}
-                    type="search"
-                    value={draft}
-                    onChange={(event) => setDraft(event.target.value)}
-                    placeholder={placeholder}
-                    className={`${fieldClass} ${withIcon ? 'pl-10' : ''}`}
-                />
+                <input id={id} type="search" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={placeholder} className={`${fieldClass} ${withIcon ? 'pl-10' : ''}`} />
             </div>
         </Field>
     )
@@ -45,26 +38,14 @@ export default function DirectoryFilters({ type, values, onChange }) {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 
                 <Field id="dir-state" label="State" hint={filters.statesError ? 'Could not load states' : null}>
-                    <select
-                        id="dir-state"
-                        value={values.state}
-                        disabled={filters.statesLoading}
-                        onChange={(event) => onChange({ state: event.target.value, district: '' })}
-                        className={fieldClass}
-                    >
+                    <select id="dir-state" value={values.state} disabled={filters.statesLoading} onChange={(event) => onChange({ state: event.target.value, district: '' })} className={fieldClass} >
                         <option value="">{filters.statesLoading ? 'Loading states…' : 'All states'}</option>
                         {filters.states.map((name) => <option key={name} value={name}>{name}</option>)}
                     </select>
                 </Field>
 
                 <Field id="dir-district" label="District" hint={filters.districtsError ? 'Could not load districts' : null}>
-                    <select
-                        id="dir-district"
-                        value={values.district}
-                        disabled={filters.districtsLoading}
-                        onChange={(event) => onChange({ district: event.target.value })}
-                        className={fieldClass}
-                    >
+                    <select id="dir-district" value={values.district} disabled={filters.districtsLoading} onChange={(event) => onChange({ district: event.target.value })} className={fieldClass}>
                         <option value="">{filters.districtsLoading ? 'Loading districts…' : 'All districts'}</option>
                         {filters.districts.map((name) => <option key={name} value={name}>{name}</option>)}
                     </select>
@@ -74,23 +55,11 @@ export default function DirectoryFilters({ type, values, onChange }) {
                     <TextFilter id="dir-role" label="Role" value={values.role} placeholder="Any role" onCommit={(role) => onChange({ role }, typed)} />
                 )}
 
-                <TextFilter
-                    id="dir-search"
-                    label="Search"
-                    value={values.search}
-                    placeholder={type === 'institutes' ? 'Search institutes…' : 'Search professionals…'}
-                    minLength={2}
-                    withIcon
-                    onCommit={(search) => onChange({ search }, typed)}
-                />
+                <TextFilter id="dir-search" label="Search" value={values.search} placeholder={type === 'institutes' ? 'Search institutes…' : 'Search professionals…'} minLength={2} withIcon onCommit={(search) => onChange({ search }, typed)}/>
             </div>
 
             {hasFilters && (
-                <button
-                    type="button"
-                    onClick={() => onChange({ state: '', district: '', role: '', search: '' })}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-                >
+                <button type="button" onClick={() => onChange({ state: '', district: '', role: '', search: '' })} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800" >
                     <X size={14} />Clear all filters
                 </button>
             )}

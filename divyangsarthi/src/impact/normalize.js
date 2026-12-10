@@ -57,9 +57,7 @@ const STATE_COLUMNS = [
 ]
 
 export function normalizeStates(raw) {
-  const rows = Object.entries(root(raw))
-    .filter(([, value]) => value && typeof value === 'object' && !Array.isArray(value))
-    .map(([key, s]) => {
+  const rows = Object.entries(root(raw)).filter(([, value]) => value && typeof value === 'object' && !Array.isArray(value)).map(([key, s]) => {
       const name = titleCase(key)
 
       // Parent is { parentsWithOrganisation, parentsWithoutOrganisation } (or a plain number)

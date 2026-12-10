@@ -18,8 +18,7 @@ const API = {
 
   videoCatalog: '/api/content/videos-list/by-language',
 
-  videoAnalytics: (period = 'all') =>
-    `/api/analytics/dashboard/public/video?period=${encodeURIComponent(period)}`,
+  videoAnalytics: (period = 'all') => `/api/analytics/dashboard/public/video?period=${encodeURIComponent(period)}`,
 }
 
 // Cache
@@ -32,8 +31,7 @@ function cachedGet(url, force = false) {
   }
 
   if (!cache.has(url)) {
-    const promise = apiClient.get(url)
-      .then((response) => response.data)
+    const promise = apiClient.get(url).then((response) => response.data)
       .catch((error) => {
         cache.delete(url)
         throw error
@@ -96,16 +94,14 @@ export const fetchDemographics = get('/api/analytics/demographics')
 // Trending: one cached request per language, so a tab that has loaded never refetches.
 // Loaded items are also kept by id, as the fallback for the detail page.
 const trendingById = new Map()
-export const fetchTrending = (language) =>
-  cachedGet(`/api/content/videos/trending?limit=10&language=${language}`).then((raw) => {
+export const fetchTrending = (language) => cachedGet(`/api/content/videos/trending?limit=10&language=${language}`).then((raw) => {
     const videos = findArray(raw).map((item) => normalizeVideo(item, language))
     videos.forEach((video) => video.id && trendingById.set(video.id, video))
     return videos
   })
 
 // Detail: if the request fails, use the item already loaded in the trending cache before giving up
-export const fetchVideo = (id) =>
-  cachedGet(`/api/content/videos/${encodeURIComponent(id)}`)
+export const fetchVideo = (id) => cachedGet(`/api/content/videos/${encodeURIComponent(id)}`)
     .then((raw) => normalizeVideo(raw?.data ?? raw, ''))
     .catch((error) => trendingById.get(id) ?? Promise.reject(error))
 

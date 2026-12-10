@@ -53,9 +53,7 @@ export default function VideoLibrary() {
 
   const virtualRows = rowVirtualizer.getVirtualItems()
 
-  const isEmpty =
-    library.catalog.status === 'success' &&
-    library.videos.length === 0
+  const isEmpty = library.catalog.status === 'success' && library.videos.length === 0
 
   return (
     <section className="space-y-6">
