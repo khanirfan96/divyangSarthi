@@ -1,6 +1,7 @@
 import Modal from './Modal'
+import Dash from './Dash'
 
-const dash = <span className="text-slate-300">—</span>
+const dash = <Dash />
 
 function Detail({ label, children }) {
   return (

@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import Modal from './Modal'
-import { formatNumber } from './utils'
+import { formatNumber } from '../utils'
 
 export default function InstitutesModal({ state, selectedId, onSelect, onClose }) {
   const count = state.institutes.length

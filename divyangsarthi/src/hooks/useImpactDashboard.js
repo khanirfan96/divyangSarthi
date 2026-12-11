@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchDemographics, fetchImpactSummary, fetchStateSummary } from '../api'
+import { fetchDemographics, fetchPublicStateSummary, fetchPublicSummary } from '../api'
 import { normalizeDemographics, normalizeStates, normalizeSummary } from '../impact/normalize'
 
+// force: true -> every load and Refresh hits the network (and refreshes the shared cache the landing page uses)
 const SECTIONS = {
-  summary: [fetchImpactSummary, normalizeSummary],
-  states: [fetchStateSummary, normalizeStates],
+  summary: [() => fetchPublicSummary({ force: true }), normalizeSummary],
+  states: [() => fetchPublicStateSummary({ force: true }), normalizeStates],
   demographics: [fetchDemographics, normalizeDemographics],
 }
 const NAMES = Object.keys(SECTIONS)

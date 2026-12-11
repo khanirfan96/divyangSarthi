@@ -1,14 +1,11 @@
 import { ArrowUpRight, CalendarDays } from 'lucide-react'
-import { formatDate } from './utils'
+import { formatDate } from '../utils'
+import Thumbnail from './Thumbnail'
 
 export default function EventCard({ event, onOpen }) {
   return (
     <article onClick={() => onOpen(event)} className="group flex cursor-pointer flex-col rounded-3xl border border-slate-200/80 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-      <div className="relative aspect-video overflow-hidden rounded-2xl bg-linear-to-br from-indigo-100 to-violet-100">
-        {event.thumbnailUrl && (
-          <img src={event.thumbnailUrl} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-        )}
-      </div>
+      <Thumbnail src={event.thumbnailUrl} className="aspect-video rounded-2xl" imgClassName="transition duration-300 group-hover:scale-105" />
 
       <div className="flex flex-1 flex-col px-3 pb-2 pt-4">
         <div className="flex items-center justify-between gap-3">

@@ -1,4 +1,4 @@
-import { firstDefined, toNumber } from '../components/utils'
+import { firstDefined, toNumber } from '../utils'
 import { LABEL_KEYS, TOTAL_ALIASES, VALUE_KEYS } from '../constant/constant'
 
 const num = (value) => toNumber(value) ?? 0 // missing / non-numeric -> 0, never NaN or undefined

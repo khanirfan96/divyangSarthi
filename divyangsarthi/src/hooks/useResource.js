@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+// Runs loader(force, signal) whenever deps change and returns { status, data, error, retry }.
+// - force: true after retry(), so cached fetchers can skip their cache
+// - signal: aborted when deps change or the component unmounts (pass it to fetch/axios to cancel the request)
+// Responses for an older deps/attempt are ignored, so a slow earlier request can never overwrite a newer one.
 export function useResource(loader, deps = []) {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState(null) // { key, data, error }
@@ -7,13 +11,13 @@ export function useResource(loader, deps = []) {
   const key = JSON.stringify([...deps, attempt])
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
     const force = forceRef.current
     forceRef.current = false
-    loader(force)
-      .then((data) => { if (!cancelled) setResult({ key, data, error: '' }) })
-      .catch((error) => { if (!cancelled) setResult({ key, data: null, error: error.message || 'Request failed' }) })
-    return () => { cancelled = true }
+    loader(force, controller.signal)
+      .then((data) => { if (!controller.signal.aborted) setResult({ key, data, error: '' }) })
+      .catch((error) => { if (!controller.signal.aborted) setResult({ key, data: null, error: error.message || 'Request failed' }) })
+    return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 

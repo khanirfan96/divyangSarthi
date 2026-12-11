@@ -3,11 +3,20 @@ import PageHeader from '../components/PageHeader'
 import SegmentedControl from '../components/SegmentedControl'
 import StatCard from '../components/StatCard'
 import StatusPanel from '../components/StatusPanel'
-import { formatNumber } from '../components/utils'
+import { useMemo } from 'react'
+import { cardClass } from '../constant/constant'
+import { formatNumber, getTopStates, getVideoSummary, getVisitorStatsByParam } from '../utils'
 import { useDashboard } from '../context/dashboardContext'
+import { useVideoAnalytics, useVisitorStats } from '../hooks/usePublicData'
 
 export default function AnalyticsOverview() {
-  const { periods, period, setPeriodKey, visitor, visitorTotals, analytics, videoSummary, topStates } = useDashboard()
+  const { periods, period, setPeriodKey } = useDashboard()
+  const visitor = useVisitorStats()
+  const analytics = useVideoAnalytics(period.param)
+
+  const visitorTotals = useMemo(() => (visitor.data ? getVisitorStatsByParam(visitor.data, period.param) : {}), [visitor.data, period.param])
+  const videoSummary = useMemo(() => (analytics.data ? getVideoSummary(analytics.data) : {}), [analytics.data])
+  const topStates = useMemo(() => (analytics.data ? getTopStates(analytics.data) : []), [analytics.data])
 
   const maxViews = Math.max(...topStates.map((s) => s.views), 1)
 
@@ -25,14 +34,14 @@ export default function AnalyticsOverview() {
     </div>
 
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map((card, index) => (
-        <StatusPanel key={index} status={card.source.status} error={card.source.error} onRetry={card.source.retry}>
+      {cards.map((card) => (
+        <StatusPanel key={card.label}status={card.source.status} error={card.source.error} onRetry={card.source.retry}>
           <StatCard label={card.label} value={card.value} hint={period.label} icon={card.icon} tone={card.tone} />
         </StatusPanel>
       ))}
     </div>
 
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+    <div className={`${cardClass} p-5 sm:p-6`}>
       <div className="mb-5">
         <h3 className="text-lg font-semibold text-slate-900">Top 5 states by video views</h3>
         <p className="mt-0.5 text-sm text-slate-500">Ranked by video engagement ({period.label.toLowerCase()}).</p>

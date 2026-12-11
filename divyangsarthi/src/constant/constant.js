@@ -1,4 +1,5 @@
 import { Monitor, UserRound, Users, GraduationCap, NotebookText, Target, Eye, House, BriefcaseBusiness, Heart } from 'lucide-react'
+import { imagePath, rawImagePath, responsiveImage, STATE_LOGO_KEYS, STATE_LOGO_WIDTH, stateLogoName } from './images'
 
 export const PERIODS = [
   { key: 'all', label: 'Today', param: 'all' },
@@ -9,6 +10,18 @@ export const PERIODS = [
 export const fieldClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100'
 
 export const buttonClass = 'inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-700'
+
+// White card surface shared by panels and tables; add padding / overflow at the call site.
+export const cardClass = 'rounded-2xl border border-slate-200/80 bg-white shadow-sm'
+
+// Pill colours for <Badge tone="...">
+export const BADGE_TONES = {
+  indigo: 'bg-indigo-50 text-indigo-700 ring-indigo-100',
+  emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+  amber: 'bg-amber-50 text-amber-700 ring-amber-100',
+  slate: 'bg-slate-100 text-slate-600 ring-slate-200',
+  plain: 'bg-slate-100 text-slate-600 ring-transparent',
+}
 
 export const tones = {
   indigo: 'bg-indigo-50 text-indigo-600 ring-indigo-100',
@@ -44,30 +57,32 @@ export const LANDING_STATS = [
   { key: 'assessments', label: 'Assessments', Icon: NotebookText, accent: 'bg-indigo-200', iconBg: 'bg-indigo-50 text-indigo-700', tint: 'to-indigo-50/70', getValue: (d) => d.assessments?.total },
 ]
 
-export const STAKEHOLDER_BASE = 'https://d3f1x00603sllf.cloudfront.net/portal-content/Stakeholders/'
+// Logos and banners are optimized copies served from public/img (see src/constant/images.js).
+
+export const HEADER_LOGOS = {
+  ashoka: responsiveImage('logo-ashoka'),
+  divyangSarthi: responsiveImage('logo-divyang-sarthi'),
+  manuu: responsiveImage('logo-manuu'),
+  pm: responsiveImage('pm-image'),
+}
 
 export const STAKEHOLDERS = [
-  { name: 'MeitY', title: 'Ministry of Electronics and Information Technology', url: 'https://www.meity.gov.in/', logo: `${STAKEHOLDER_BASE}ministry.webp` },
-  { name: 'DEPwD', title: 'Department of Empowerment of Persons with Disabilities', url: 'https://depwd.gov.in/', logo: `${STAKEHOLDER_BASE}depwd.webp` },
-  { name: 'NIEPID', title: 'National Institute for the Empowerment of Persons with Intellectual Disabilities', url: 'https://niepid.nic.in/', logo: `${STAKEHOLDER_BASE}NIEPID_Logo.webp` },
-  { name: 'PARIVAAR', title: 'PARIVAAR', url: 'https://parivaarncpo.org/', logo: `${STAKEHOLDER_BASE}parivar.webp` },
-  { name: 'SNEH', title: 'SNEH (Special Need Education Home)', url: 'https://www.snehnagda.org/', logo: `${STAKEHOLDER_BASE}Sneh_logo.webp` },
-  { name: 'Jaivakeel', title: 'Jai Vakeel Foundation', url: 'https://jaivakeel.org/', logo: `${STAKEHOLDER_BASE}jaivakeel.webp` },
-  { name: 'NIMHANS', title: 'National Institute of Mental Health and Neurosciences', url: 'https://nimhans.ac.in/', logo: `${STAKEHOLDER_BASE}NIMHNS.webp` },
-  { name: 'National Trust', title: 'The National Trust', url: 'https://nationaltrust.nic.in/', logo: `${STAKEHOLDER_BASE}tnt.webp` },
-  { name: 'RCI', title: 'Rehabilitation Council of India', url: 'https://rehabcouncil.nic.in/', logo: `${STAKEHOLDER_BASE}rci.webp` },
-  { name: 'ALIMCO', title: 'Artificial Limbs Manufacturing Corporation of India', url: 'https://alimco.in/', logo: `${STAKEHOLDER_BASE}alimco.webp` },
-  { name: 'NIEPMD', title: 'National Institute for the Empowerment of Persons with Multiple Disabilities', url: 'https://niepmd.nic.in/', logo: `${STAKEHOLDER_BASE}niepmd-logo.webp` },
+  { name: 'MeitY', title: 'Ministry of Electronics and Information Technology', url: 'https://www.meity.gov.in/', logo: imagePath('stakeholder-meity', 192) },
+  { name: 'DEPwD', title: 'Department of Empowerment of Persons with Disabilities', url: 'https://depwd.gov.in/', logo: imagePath('stakeholder-depwd', 192) },
+  { name: 'NIEPID', title: 'National Institute for the Empowerment of Persons with Intellectual Disabilities', url: 'https://niepid.nic.in/', logo: imagePath('stakeholder-niepid', 192) },
+  { name: 'PARIVAAR', title: 'PARIVAAR', url: 'https://parivaarncpo.org/', logo: imagePath('stakeholder-parivaar', 192) },
+  { name: 'SNEH', title: 'SNEH (Special Need Education Home)', url: 'https://www.snehnagda.org/', logo: imagePath('stakeholder-sneh', 192) },
+  { name: 'Jaivakeel', title: 'Jai Vakeel Foundation', url: 'https://jaivakeel.org/', logo: imagePath('stakeholder-jaivakeel', 192) },
+  { name: 'NIMHANS', title: 'National Institute of Mental Health and Neurosciences', url: 'https://nimhans.ac.in/', logo: imagePath('stakeholder-nimhans', 192) },
+  { name: 'National Trust', title: 'The National Trust', url: 'https://nationaltrust.nic.in/', logo: imagePath('stakeholder-tnt', 192) },
+  { name: 'RCI', title: 'Rehabilitation Council of India', url: 'https://rehabcouncil.nic.in/', logo: imagePath('stakeholder-rci', 192) },
+  { name: 'ALIMCO', title: 'Artificial Limbs Manufacturing Corporation of India', url: 'https://alimco.in/', logo: imagePath('stakeholder-alimco', 192) },
+  { name: 'NIEPMD', title: 'National Institute for the Empowerment of Persons with Multiple Disabilities', url: 'https://niepmd.nic.in/', logo: imagePath('stakeholder-niepmd', 192) },
 ]
 
-export const BANNER_IMAGES = [
-  'https://d3f1x00603sllf.cloudfront.net/portal-content/banner/Banner13_1.webp',
-  'https://d3f1x00603sllf.cloudfront.net/portal-content/banner/Banner14.webp',
-  'https://d3f1x00603sllf.cloudfront.net/portal-content/banner/Banner15_1.webp',
-  'https://d3f1x00603sllf.cloudfront.net/portal-content/banner/Banner+16_1.webp',
-  'https://d3f1x00603sllf.cloudfront.net/portal-content/banner/Banner+17_1.webp',
-  'https://d3f1x00603sllf.cloudfront.net/portal-content/banner/Banner+18_1.webp',
-]
+// 1440x600 originals; rendered at most 1320px wide.
+export const BANNER_IMAGES = ['banner-13', 'banner-14', 'banner-15', 'banner-16', 'banner-17', 'banner-18'].map(responsiveImage)
+export const BANNER_SIZES = '(min-width: 1320px) 1320px, 100vw'
 
 export const WELCOME_AUDIENCES = [
   { label: 'Parents', className: 'border-blue-200 bg-blue-50 text-blue-900' },
@@ -89,7 +104,7 @@ export const WELCOME_CONTENT = {
 export const INTRO_VIDEO = {
   title: 'Introduction to Divyang SARTHI',
   url: 'https://d3f1x00603sllf.cloudfront.net/portal-content/about-us/Divyang_Sarathi_5_HLS/Divyang_Sarathi_5.m3u8',
-  poster: 'https://d3f1x00603sllf.cloudfront.net/portal-content/about-us/Intro-Image-2.webp', // thumbnail shown before the video starts
+  poster: responsiveImage('intro-poster'), // thumbnail shown before the video starts
 }
 
 export const MISSION_VISION = [
@@ -114,8 +129,8 @@ export const MISSION_VISION = [
 export const HOW_IT_WORKS = {
   eyebrow: 'How it works',
   title: 'Easy Steps for Holistic Education',
-  background: 'https://divyangsarthi.in/assets/Frame-nE2TBRc_.png',
-  image: 'https://divyangsarthi.in/assets/process-9fPfTqb1.svg',
+  background: rawImagePath('how-it-works-bg'),
+  image: rawImagePath('how-it-works-process'),
   steps: [
     {
       title: 'Child Assessment',
@@ -136,6 +151,7 @@ export const HOW_IT_WORKS = {
 }
 
 const TESTIMONIAL_BASE = 'https://d3f1x00603sllf.cloudfront.net/portal-content/Testimonials/'
+export const EXPERT_THUMB_SIZES = '(min-width: 768px) 300px, 70vw'
 
 export const EXPERTS_TITLE = 'What Experts Say'
 
@@ -146,28 +162,28 @@ export const EXPERTS = [
     name: 'Shri Ganesh Sheregar',
     location: 'Hyderabad',
     detail: 'HOD, NIEPID',
-    thumbnail: `${TESTIMONIAL_BASE}Thumbnails/Sri+Ganesh+Sheregar+Image.webp`,
+    thumbnail: responsiveImage('expert-ganesh'),
     video: `${TESTIMONIAL_BASE}Videos/Ganesh%20ji%20Feedback_HLS/Ganesh%20ji%20Feedback.m3u8`,
   },
   {
     name: 'Dr. Pankaj Maru',
     location: 'Madhya Pradesh',
     detail: 'Member of the National Trust',
-    thumbnail: `${TESTIMONIAL_BASE}Thumbnails/Dr.+Pankaj+Maru+Image.webp`,
+    thumbnail: responsiveImage('expert-pankaj'),
     video: `${TESTIMONIAL_BASE}Videos/Pankaj%20ji%20Feedback%20Final_HLS/Pankaj%20ji%20Feedback%20Final.m3u8`,
   },
   {
     name: 'Tongpang L Jamir',
     location: 'Nagaland',
     detail: 'State Commissioner for PwD',
-    thumbnail: `${TESTIMONIAL_BASE}Thumbnails/Topnag+L+Jamir+Image.webp`,
+    thumbnail: responsiveImage('expert-tongpang'),
     video: `${TESTIMONIAL_BASE}Videos/Tongpang%20ji%20Feedback_HLS/Tongpang%20ji%20Feedback.m3u8`,
   },
   {
     name: 'Dr. T Vijay Kumar',
     location: 'Hyderabad',
     detail: 'Head, NIRDPR',
-    thumbnail: `${TESTIMONIAL_BASE}Thumbnails/Dr.+T+Vijay+Kumar+Image.webp`,
+    thumbnail: responsiveImage('expert-vijay'),
     video: `${TESTIMONIAL_BASE}Videos/Vijay%20Kumar%20ji%20Feedback_HLS/Vijay%20Kumar%20ji%20Feedback.m3u8`,
   },
 ]
@@ -178,52 +194,65 @@ export const COLLABORATION_TITLE = 'Collaboration Statistics'
 
 export const STATE_CARD_PER_VIEW = { 0: 1, 768: 2, 1024: 3 }
 
-const STATE_LOGO_BASE = 'https://d3f1x00603sllf.cloudfront.net/portal-content/'
-
-// Keys match the state names returned by /api/analytics/public/state-summary
-export const STATE_LOGOS = {
-  india: `${STATE_LOGO_BASE}states/india.webp`,
-  'uttar pradesh': `${STATE_LOGO_BASE}states/Uttar_Pradesh.webp`,
-  'jammu and kashmir': `${STATE_LOGO_BASE}states/j_k-.webp`,
-  'tamil nadu': `${STATE_LOGO_BASE}states/TamilNadu.webp`,
-  'west bengal': `${STATE_LOGO_BASE}states/Emblem_of_West_Bengal_(2018-present).webp`,
-  maharashtra: `${STATE_LOGO_BASE}states/Maharashtra.webp`,
-  kerala: `${STATE_LOGO_BASE}states/Kerala.webp`,
-  telangana: `${STATE_LOGO_BASE}states/telangana.webp`,
-  haryana: `${STATE_LOGO_BASE}profile_image/Haryana.webp`,
-  delhi: `${STATE_LOGO_BASE}states/delhi.webp`,
-  bihar: `${STATE_LOGO_BASE}profile_image/Bihar.webp`,
-  odisha: `${STATE_LOGO_BASE}states/Odisha+Logo.webp`,
-  jharkhand: `${STATE_LOGO_BASE}states/Jharkhand.webp`,
-  rajasthan: `${STATE_LOGO_BASE}states/Rajasthan.webp`,
-  'madhya pradesh': `${STATE_LOGO_BASE}states/Madhya_Pradesh.webp`,
-  'andhra pradesh': `${STATE_LOGO_BASE}states/Andhra_Pradesh.webp`,
-  'arunachal pradesh': `${STATE_LOGO_BASE}states/ArunachalPradesh.webp`,
-  assam: `${STATE_LOGO_BASE}states/Assam.svg.webp`,
-  chattisgarh: `${STATE_LOGO_BASE}states/Chhattisgarh.webp`,
-  goa: `${STATE_LOGO_BASE}states/Goa.webp`,
-  gujarat: `${STATE_LOGO_BASE}states/Gujarat.webp`,
-  'himachal pradesh': `${STATE_LOGO_BASE}states/Himachal_Pradesh_seal.webp`,
-  karnataka: `${STATE_LOGO_BASE}states/Karnataka.webp`,
-  manipur: `${STATE_LOGO_BASE}states/Manipur.webp`,
-  mizoram: `${STATE_LOGO_BASE}states/Mizoram-Logo.webp`,
-  meghalaya: `${STATE_LOGO_BASE}states/Meghalay.webp`,
-  nagaland: `${STATE_LOGO_BASE}states/Nagaland.webp`,
-  punjab: `${STATE_LOGO_BASE}states/Punjab.webp`,
-  sikkim: `${STATE_LOGO_BASE}states/Sikkim.webp`,
-  tripura: `${STATE_LOGO_BASE}profile_image/Tripura.webp`,
-  uttarakhand: `${STATE_LOGO_BASE}states/Uttarakhand.webp`,
-  chandigarh: `${STATE_LOGO_BASE}states/Chandigarh.webp`,
-  'dadra and nagar haveli and daman and diu': `${STATE_LOGO_BASE}states/Dadra_and_Nagar_Haveli_and_Daman_and_Diu_Police_Log.webp`,
-  ladakh: `${STATE_LOGO_BASE}states/Ladakh+Logo.webp`,
-  puducherry: `${STATE_LOGO_BASE}states/puducherry.webp`,
-  lakshadweep: `${STATE_LOGO_BASE}states/Lakshadweep.webp`,
-  'andaman and nicobar': `${STATE_LOGO_BASE}states/andaman.webp`,
-}
+// Keys match the state names returned by /api/analytics/public/state-summary (URLs live in images.js)
+export const STATE_LOGOS = Object.fromEntries(STATE_LOGO_KEYS.map((key) => [key, imagePath(stateLogoName(key), STATE_LOGO_WIDTH)]))
 
 export const STATE_METRICS = [
   { key: 'pwids', label: "PwID's", Icon: Users, tone: 'from-blue-50 to-white border-blue-100 text-blue-600' },
   { key: 'institutions', label: 'Institutions', Icon: House, tone: 'from-emerald-50 to-white border-emerald-100 text-emerald-600' },
   { key: 'professionals', label: 'Professionals', Icon: BriefcaseBusiness, tone: 'from-violet-50 to-white border-violet-100 text-violet-600' },
   { key: 'parents', label: 'Parents', Icon: Heart, tone: 'from-rose-50 to-white border-rose-100 text-rose-500' },
+]
+
+export const FOOTER = {
+  logo: responsiveImage('logo-white'),
+  tagline: 'Smart Accessible Resource and Tools for Holistic Inclusion',
+  address: ['Department of Computer Science & Information Technology, Maulana Azad National Urdu University,', 'Gachibowli, Hyderabad, Telangana, India - 500032'],
+  email: 'meity[dot]2ppm[at]manuu[dot]edu[dot]in',
+  phone: '+91 8447 384 384',
+  timing: 'Timing: 9:00 AM to 6:00 PM (Monday to Friday)',
+  credit: 'Developed by CS & IT, MANUU. Supported by Ministry of Electronics & Information Technology (MeitY), Government of India',
+  wim: { label: 'Web Information Manager Info', href: '/webinfomanager' },
+  lastUpdated: '11 Dec 2026',
+  copyright: '© 2026 MANUU, Hyderabad. All Rights Reserved.',
+}
+
+export const FOOTER_QUICK_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'About', children: [{ label: 'Divyang-SARTHI', href: '/about/divyangsarthi' }, { label: 'MANUU', href: '/about/manuu' }] },
+  { label: 'Gallery', children: [{ label: 'Events', href: '/other/events' }, { label: 'Workshops', href: '/workshop' }, { label: 'Podcasts', href: '/podcast' }] },
+  { label: 'Collaboration', href: '/collaboration' },
+  { label: 'Important Links', href: '/important/links' },
+  { label: 'Contact Us', href: '/contact' },
+  { label: 'Help & Support', href: '/Help' },
+]
+
+export const FOOTER_SOCIAL = [
+  { key: 'x', label: 'X (Twitter)', href: 'https://x.com/DivyangSARTHI' },
+  { key: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/divyangsarthi.in/' },
+  { key: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/DivyangSarthiDotin/' },
+  { key: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@DivyangSarthi_in' },
+]
+
+export const FOOTER_POLICIES = [
+  { label: 'Copyright', href: '/copyright' },
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms & Conditions', href: '/terms-conditions' },
+  { label: 'Hyperlinking', href: '/hyperlinking' },
+  { label: 'Security', href: '/security' },
+  { label: 'Accessibility', href: '/accessibility' },
+  { label: 'Feedback', href: '/feedback' },
+  { label: 'Sitemap', href: '/website-sitemap' },
+  { label: 'Quality Policy', href: '/quality-policy' },
+  { label: 'CMAP Policy', href: '/cmap-policy' },
+  { label: 'CAP Policy', href: '/cap-policy' },
+  { label: 'CRP Policy', href: '/crp-policy' },
+  { label: 'Website Monitoring Plan', href: '/website-monitoring-plan' },
+  { label: 'Contingency Management Plan', href: '/contingency-management-plan' },
+  { label: 'Disclaimer', href: '/disclaimer' },
+]
+
+export const FOOTER_BADGES = [
+  { label: 'MyGov - Meri Sarkar', href: 'https://www.mygov.in/', image: '/footer/mygov.webp' },
+  { label: 'National Portal of India', href: 'https://www.india.gov.in/', image: '/footer/india-gov.svg' },
 ]

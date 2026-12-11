@@ -7,9 +7,12 @@ import StatusPanel from '../components/StatusPanel'
 import { DIRECTORY_TABS } from '../constant/constant'
 import PageHeader from '../components/PageHeader'
 import SegmentedControl from '../components/SegmentedControl'
+import Badge from '../components/Badge'
+import Dash from '../components/Dash'
+import { cardClass } from '../constant/constant'
 
 const route = getRouteApi('/directory')
-const dash = <span className="text-slate-300">—</span>
+const dash = <Dash />
 
 const columnsByType = {
     institutes: [
@@ -22,7 +25,7 @@ const columnsByType = {
 }
 columnsByType.professionals = [
     { ...columnsByType.institutes[0], header: 'Professional' },
-    { key: 'role', header: 'Role', cell: (r) => (r.role ? <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-indigo-100">{r.role}</span> : dash) },
+    { key: 'role', header: 'Role', cell: (r) => (r.role ? <Badge tone="indigo">{r.role}</Badge> : dash) },
     ...columnsByType.institutes.slice(1),
 ]
 
@@ -59,7 +62,7 @@ export default function Directory() {
 
             <DirectoryFilters type={type} values={query} onChange={onFilterChange} />
 
-            <div id="dir-panel" role="tabpanel" aria-labelledby={`dir-tab-${type}`} className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+            <div id="dir-panel" role="tabpanel" aria-labelledby={`dir-tab-${type}`} className={`${cardClass} overflow-hidden`}>
                 {directory.status === 'error' ? (
                     <div className="p-5"><StatusPanel status="error" error={directory.error} onRetry={directory.retry} /></div>
                 ) : directory.status === 'success' && rows.length === 0 ? (

@@ -1,5 +1,4 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from '@tanstack/react-router'
-import AnalyticsOverview from './pages/AnalyticsOverview'
 import MainLayout from './layouts/Mainlayout'
 import PageSkeleton from './components/PageSkeleton'
 import NotFound from './pages/NotFound'

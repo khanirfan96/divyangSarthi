@@ -1,7 +1,8 @@
-import { Search, X } from 'lucide-react'
+import { X } from 'lucide-react'
+import SearchInput from './SearchInput'
 import { useDebouncedField } from '../hooks/useDebouncedField'
 import { useDirectoryFilters } from '../hooks/useDirectoryFilters'
-import { fieldClass } from '../constant/constant'
+import { cardClass, fieldClass } from '../constant/constant'
 
 
 function Field({ id, label, children, hint }) {
@@ -19,10 +20,9 @@ function TextFilter({ id, label, value, onCommit, placeholder, minLength = 0, wi
     const { draft, setDraft, tooShort } = useDebouncedField(value, onCommit, { delay: 400, minLength })
     return (
         <Field id={id} label={label} hint={tooShort ? `Type at least ${minLength} characters to search` : null}>
-            <div className="relative">
-                {withIcon && <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />}
-                <input id={id} type="search" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={placeholder} className={`${fieldClass} ${withIcon ? 'pl-10' : ''}`} />
-            </div>
+            {withIcon
+                ? <SearchInput id={id} value={draft} onChange={setDraft} placeholder={placeholder} inputClassName={`${fieldClass} pl-10`} />
+                : <div className="relative"><input id={id} type="search" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={placeholder} className={fieldClass} /></div>}
         </Field>
     )
 }
@@ -34,7 +34,7 @@ export default function DirectoryFilters({ type, values, onChange }) {
     const filters = useDirectoryFilters({ type, state: values.state, district: values.district })
 
     return (
-        <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+        <div className={`${cardClass} space-y-3 p-4`}>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 
                 <Field id="dir-state" label="State" hint={filters.statesError ? 'Could not load states' : null}>

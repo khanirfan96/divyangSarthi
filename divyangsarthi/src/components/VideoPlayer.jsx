@@ -19,7 +19,7 @@ function useHls(videoRef, url, enabled, onFatal) {
     }
     let hls
     let cancelled = false
-    import('hls.js')
+    import('hls.js/light') // playback-only build, about half the size of the full hls.js
       .then(({ default: Hls }) => {
         if (cancelled) return
         if (!Hls.isSupported()) { onFatal(); return }

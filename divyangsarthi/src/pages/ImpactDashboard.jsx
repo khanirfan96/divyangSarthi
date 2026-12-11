@@ -6,13 +6,13 @@ import StatusPanel from '../components/StatusPanel'
 import InstitutesModal from '../components/InstitutesModal'
 import InstituteDetailsPanel from '../components/InstituteDetailsPanel'
 import { AgeCard, GenderCard } from '../components/DemographicsCards'
-import { buttonClass } from '../constant/constant'
-import { formatNumber } from '../components/utils'
+import { buttonClass, cardClass } from '../constant/constant'
+import { formatNumber } from '../utils'
 import { useImpactDashboard } from '../hooks/useImpactDashboard'
 
 const ROLE_ICONS = { institutes: Building2, educators: GraduationCap, parents: Users, therapists: Stethoscope }
 const TONES = ['indigo', 'emerald', 'amber', 'sky']
-const card = 'rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6'
+const card = `${cardClass} p-5 sm:p-6`
 
 // Shows the skeleton / error (with its own Retry) / empty state, else the content
 function Section({ state, onRetry, empty = false, children }) {

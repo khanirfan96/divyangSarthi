@@ -3,9 +3,11 @@ import { Link } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
 import SegmentedControl from './SegmentedControl'
 import StatusPanel from './StatusPanel'
+import Thumbnail from './Thumbnail'
+import Badge from './Badge'
 import { useResource } from '../hooks/useResource'
 import { fetchTrending } from '../api'
-import { LANGUAGES } from '../constant/constant'
+import { LANGUAGES, cardClass } from '../constant/constant'
 
 const tabs = LANGUAGES.map((language) => ({ id: language, label: language }))
 // 4 cards per row on large screens (3 gaps of 1rem), 2 on tablets, 1 on phones
@@ -42,14 +44,11 @@ export default function TrendingVideos() {
                 </div>
               ))
             : videos.map((video) => (
-                <Link key={video.id} to="/video/$id" params={{ id: video.id }} className={`${card} group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md`}>
-                  <div className="relative grid aspect-video place-items-center bg-linear-to-br from-indigo-100 to-violet-100 text-3xl font-bold text-indigo-300">
-                    {video.title.charAt(0).toUpperCase()}
-                    {video.thumbnail && <img src={video.thumbnail} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} className="absolute inset-0 h-full w-full object-cover" />}
-                  </div>
+                <Link key={video.id} to="/video/$id" params={{ id: video.id }} className={`${card} ${cardClass} group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md`}>
+                  <Thumbnail src={video.thumbnail} title={video.title} className="aspect-video" letterClassName="text-3xl text-indigo-300" />
                   <div className="h-28 space-y-2 p-4">
                     <p className="line-clamp-2 min-h-11 font-medium leading-snug text-slate-900 group-hover:text-indigo-700">{video.title}</p>
-                    <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium capitalize text-indigo-700 ring-1 ring-indigo-100">{video.language}</span>
+                    <Badge tone="indigo" className="capitalize">{video.language}</Badge>
                   </div>
                 </Link>
               ))}

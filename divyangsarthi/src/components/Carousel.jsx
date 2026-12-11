@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 
 // Picks how many slides are visible from a { minWidth: count } map, e.g. { 0: 1, 768: 3, 1024: 5 }
@@ -22,6 +22,26 @@ function usePerView(perView) {
         return () => window.removeEventListener('resize', onResize)
     }, [responsive])
     return resolvePerView(perView)
+}
+
+// True while the element is (partly) on screen and the browser tab is visible.
+// Autoplay waits otherwise, so off-screen carousels don't keep re-rendering.
+function useSeen(ref) {
+    const [onScreen, setOnScreen] = useState(true)
+    const [tabVisible, setTabVisible] = useState(() => typeof document === 'undefined' || !document.hidden)
+    useEffect(() => {
+        const element = ref.current
+        if (!element || typeof IntersectionObserver === 'undefined') return
+        const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting))
+        observer.observe(element)
+        return () => observer.disconnect()
+    }, [ref])
+    useEffect(() => {
+        const onChange = () => setTabVisible(!document.hidden)
+        document.addEventListener('visibilitychange', onChange)
+        return () => document.removeEventListener('visibilitychange', onChange)
+    }, [])
+    return onScreen && tabVisible
 }
 
 /**
@@ -56,6 +76,8 @@ export default function Carousel({
     const pages = centered ? items.length : Math.max(1, Math.ceil(items.length / visible))
     const [rawPage, setPage] = useState(0)
     const [paused, setPaused] = useState(false)
+    const rootRef = useRef(null)
+    const seen = useSeen(rootRef)
     // Clamped during render, so the page stays valid when a resize reduces the page count
     const page = Math.min(rawPage, pages - 1)
 
@@ -63,10 +85,10 @@ export default function Carousel({
     const previous = useCallback(() => setPage((p) => (Math.min(p, pages - 1) - 1 + pages) % pages), [pages])
 
     useEffect(() => {
-        if (paused || holdAutoplay || !interval || pages < 2) return
+        if (paused || holdAutoplay || !seen || !interval || pages < 2) return
         const timer = setInterval(next, interval)
         return () => clearInterval(timer)
-    }, [paused, holdAutoplay, interval, pages, next])
+    }, [paused, holdAutoplay, seen, interval, pages, next])
 
     // The last page lines up with the end, so it never shows empty space
     const start = Math.max(0, Math.min(page * visible, items.length - visible))
@@ -90,7 +112,7 @@ export default function Carousel({
     const overlayButton = 'absolute top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow hover:bg-white'
 
     return (
-        <div className={className} role="region" aria-roledescription="carousel" aria-label={label}>
+        <div ref={rootRef} className={className} role="region" aria-roledescription="carousel" aria-label={label}>
             <div className={isFooter ? '-mx-2 overflow-hidden' : 'relative overflow-hidden rounded-3xl'}>
                 {centered ? (
                     // The slides around the current one, wrapping at both ends; keys follow the

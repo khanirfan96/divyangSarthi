@@ -1,7 +1,7 @@
 
 import axios from 'axios'
 import { PAGE_SIZE } from './constant/constant'
-import { findArray, getVideoViews, normalizeVideo } from './components/utils'
+import { findArray, getVideoViews, normalizeVideo } from './utils'
 
 const API_BASE = 'https://micro.backend.divyangsarthi.in'
 
@@ -72,10 +72,10 @@ export async function fetchDirectory({ type, page, state, district, role, search
 // Visitor Stats
 export const fetchVisitorStats = ({ force = false } = {}) => cachedGet(API.visitorStats, force)
 
-// Public platform summary (landing page stats). Cached; the Impact dashboard uses the uncached fetchImpactSummary.
+// Public platform summary (landing page stats, Impact KPIs). Cached; pass force: true to always hit the network.
 export const fetchPublicSummary = ({ force = false } = {}) => cachedGet('/api/analytics/public/summary', force)
 
-// State-wise counts (landing page collaboration cards). Cached; the Impact dashboard uses fetchStateSummary.
+// State-wise counts (landing page collaboration cards, Impact state table). Cached; force: true skips the cache.
 export const fetchPublicStateSummary = ({ force = false } = {}) => cachedGet('/api/analytics/public/state-summary', force)
 
 // Video Catalog
@@ -84,10 +84,8 @@ export const fetchVideoCatalog = ({ force = false } = {}) => cachedGet(API.video
 // Video Analytics
 export const fetchVideoAnalytics = ({ period = 'all', force = false } = {}) => cachedGet(API.videoAnalytics(period), force)
 
-// Impact dashboard. Deliberately not cached, so Refresh always hits the network.
+// Impact dashboard demographics (summary and state-wise data reuse fetchPublicSummary / fetchPublicStateSummary).
 const get = (url) => ({ signal } = {}) => apiClient.get(url, { signal }).then((response) => response.data)
-export const fetchImpactSummary = get('/api/analytics/public/summary')
-export const fetchStateSummary = get('/api/analytics/public/state-summary')
 export const fetchDemographics = get('/api/analytics/demographics')
 
 

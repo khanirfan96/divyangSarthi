@@ -1,39 +1,31 @@
 import { useRef, useState } from 'react'
-import { Search, ArrowUpDown, Play } from 'lucide-react'
+import { ArrowUpDown, Play } from 'lucide-react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useVideoLibrary } from '../hooks/useVideoLibrary'
 import StatusPanel from '../components/StatusPanel'
-import { formatNumber, formatDuration } from '../components/utils'
+import { formatNumber, formatDuration } from '../utils'
 import VideoModal from './VideoModal'
-import { LANGUAGES } from '../constant/constant'
+import { LANGUAGES, cardClass } from '../constant/constant'
+import Badge from '../components/Badge'
+import SearchInput from '../components/SearchInput'
+import Thumbnail from '../components/Thumbnail'
 import PageHeader from '../components/PageHeader'
 import TrendingVideos from '../components/TrendingVideos'
 
 const COLUMNS = '2.4fr 1fr 1.2fr 1fr 1.2fr'
 
-const languageStyle = {
-  English: 'bg-indigo-50 text-indigo-700 ring-indigo-100',
-  Hindi: 'bg-amber-50 text-amber-700 ring-amber-100',
-}
+const languageTone = { English: 'indigo', Hindi: 'amber' }
 
+// Decorative (alt=""): the title is shown right next to it
 function Thumb({ src, title, playable }) {
-  const [failed, setFailed] = useState(false)
-
   return (
-    <div className="relative h-11 w-18 shrink-0 overflow-hidden rounded-lg">
-      {!src || failed ? (
-        <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-indigo-100 to-violet-100 text-sm font-bold text-indigo-500">
-          {title?.trim()?.charAt(0)?.toUpperCase() || '?'}
-        </div>
-      ) : (
-        <img src={src} decoding="async" alt="title" loading="lazy" onError={() => setFailed(true)} className="h-full w-full bg-slate-100 object-cover ring-1 ring-slate-200" />
-      )}
+    <Thumbnail src={src} title={title ?? ''} className="h-11 w-18 shrink-0 rounded-lg" letterClassName="text-sm text-indigo-500" imgClassName="bg-slate-100 ring-1 ring-slate-200">
       {playable && (
         <span className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition group-hover:opacity-100">
           <span className="rounded-full bg-white/90 p-1.5 text-indigo-700 shadow"><Play size={12} fill="currentColor" /></span>
         </span>
       )}
-    </div>
+    </Thumbnail>
   )
 }
 
@@ -66,23 +58,18 @@ export default function VideoLibrary() {
       </div>
 
       {/* Search and filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:flex-row md:items-center">
+      <div className={`${cardClass} flex flex-col gap-3 p-4 md:flex-row md:items-center`}>
 
-        <label className="relative flex-1">
-          <span className="sr-only">Search video title</span>
-
-          <Search
-            size={18}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-          />
-
-          <input
-            value={library.search}
-            onChange={(event) => library.setSearch(event.target.value)}
-            placeholder="Search by video title..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
-          />
-        </label>
+        <SearchInput
+          value={library.search}
+          onChange={library.setSearch}
+          type="text"
+          aria-label="Search video title"
+          placeholder="Search by video title..."
+          iconSize={18}
+          className="flex-1"
+          inputClassName="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+        />
 
         <label className="sr-only" htmlFor="language-filter">
           Filter by language
@@ -110,7 +97,7 @@ export default function VideoLibrary() {
       {/* Video table */}
       <StatusPanel status={library.catalog.status} error={library.catalog.error} onRetry={library.catalog.retry} empty={isEmpty} >
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div className={`${cardClass} overflow-hidden`}>
 
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <h3 className="font-semibold text-slate-900">Videos</h3>
@@ -151,9 +138,7 @@ export default function VideoLibrary() {
                       </div>
 
                       <div role="cell" className="px-4">
-                        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${languageStyle[video.language] ?? 'bg-slate-100 text-slate-600 ring-slate-200'}`}>
-                          {video.language}
-                        </span>
+                        <Badge tone={languageTone[video.language] ?? 'slate'}>{video.language}</Badge>
                       </div>
 
                       <div role="cell" className="truncate px-4 text-slate-600">

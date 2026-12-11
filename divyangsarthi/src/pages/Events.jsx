@@ -4,11 +4,12 @@ import PageHeader from '../components/PageHeader'
 import SegmentedControl from '../components/SegmentedControl'
 import StatusPanel from '../components/StatusPanel'
 import EventCard from '../components/EventCard'
+import Skeleton from '../components/Skeleton'
 import Modal from '../components/Modal'
 import VideoPlayer from '../components/VideoPlayer'
 import { useResource } from '../hooks/useResource'
 import { fetchEvents } from '../api'
-import { findArray, formatDate } from '../components/utils'
+import { findArray, formatDate } from '../utils'
 
 const TABS = [{ id: 'event', label: 'Events' }, { id: 'workshop', label: 'Workshops' }, { id: 'podcast', label: 'Podcasts' }]
 
@@ -30,7 +31,7 @@ export default function Events() {
       {/* While loading, the grid keeps its height with skeleton cards so the page doesn't jump */}
       <StatusPanel status={loading ? 'success' : events.status} error={events.error} onRetry={events.retry} empty={!loading && !items.length}>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {loading ? Array.from({ length: 3 }, (_, i) => <div key={i} className="h-150 animate-pulse rounded-3xl bg-slate-200/60" />)
+          {loading ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-150" rounded="rounded-3xl" color="bg-slate-200/60" />)
             : items.map((item) => <EventCard key={item.id} event={item} onOpen={setSelected} />)}
         </div>
       </StatusPanel>

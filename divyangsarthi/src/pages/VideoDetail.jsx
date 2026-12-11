@@ -4,7 +4,8 @@ import StatusPanel from '../components/StatusPanel'
 import VideoPlayer from '../components/VideoPlayer'
 import { useResource } from '../hooks/useResource'
 import { fetchVideo, fetchWatchCounts } from '../api'
-import { formatNumber } from '../components/utils'
+import { formatNumber } from '../utils'
+import Badge from '../components/Badge'
 
 const route = getRouteApi('/video/$id')
 
@@ -31,10 +32,8 @@ export default function VideoDetail() {
                         </div>
                         <h1 className="text-2xl font-bold leading-snug text-slate-900">{v.title}</h1>
                         <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-                            {v.language && <span className="rounded-full bg-indigo-50 px-2.5 py-1 capitalize text-indigo-700 ring-1 ring-indigo-100">{v.language}</span>}
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700 ring-1 ring-emerald-100">
-                                {pending ? '…' : formatNumber(views)} views
-                            </span>
+                            {v.language && <Badge tone="indigo" size="md" className="capitalize">{v.language}</Badge>}
+                            <Badge tone="emerald" size="md">{pending ? '…' : formatNumber(views)} views</Badge>
                         </div>
                     </>
                 )}

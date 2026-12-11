@@ -1,6 +1,7 @@
 import Modal from '../components/Modal'
 import VideoPlayer from '../components/VideoPlayer'
-import { formatNumber, formatDuration } from '../components/utils'
+import { formatNumber, formatDuration } from '../utils'
+import Badge from '../components/Badge'
 
 export default function VideoModal({ video, onClose }) {
   return (
@@ -11,10 +12,10 @@ export default function VideoModal({ video, onClose }) {
       <div className="space-y-3 p-5">
         <h3 className="text-lg font-semibold leading-snug text-slate-900">{video.title}</h3>
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-          <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700 ring-1 ring-indigo-100">{video.language}</span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">{video.category}</span>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700 ring-1 ring-emerald-100">{formatNumber(video.views)} views</span>
-          <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-700 ring-1 ring-amber-100">Avg. watch {formatDuration(video.averageWatchTime)}</span>
+          <Badge tone="indigo" size="md">{video.language}</Badge>
+          <Badge tone="plain" size="md">{video.category}</Badge>
+          <Badge tone="emerald" size="md">{formatNumber(video.views)} views</Badge>
+          <Badge tone="amber" size="md">Avg. watch {formatDuration(video.averageWatchTime)}</Badge>
         </div>
       </div>
     </Modal>

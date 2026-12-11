@@ -1,7 +1,8 @@
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { BarChart3, Users } from 'lucide-react'
 import StatusPanel from './StatusPanel'
-import { formatNumber } from './utils'
+import { formatNumber } from '../utils'
+import { cardClass } from '../constant/constant'
 
 const GENDER_COLORS = { male: '#c7dff4', female: '#f8dfc8', other: '#ddd6f3' }
 const FALLBACK_COLORS = ['#c9e8d6', '#fbe7a8', '#f5c6d0', '#cfd8dc']
@@ -15,7 +16,7 @@ const compact = (v) => (v >= 1000 ? `${v / 1000}k` : v)
 
 function ChartCard({ title, subtitle, icon: Icon, state, onRetry, empty, children }) {
     return (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+        <div className={`${cardClass} p-6`}>
             <div className="mb-5 flex items-start justify-between gap-4">
                 <div>
                     <h2 className="text-xl font-semibold text-slate-900">{title}</h2>

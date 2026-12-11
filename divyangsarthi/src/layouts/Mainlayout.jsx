@@ -11,7 +11,6 @@ export default function MainLayout() {
         <main id="main" className="mx-auto w-full max-w-full flex-1">
           <Outlet />
         </main>
-        <footer className="mx-auto w-full max-w-full text-center text-xs text-slate-400">Divyang Sarthi</footer>
       </div>
   )
 }

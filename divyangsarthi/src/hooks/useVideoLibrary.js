@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useDebounce } from './useDebounce'
-import { useDashboard } from '../context/dashboardContext'
-import { getCatalogByLanguage, normalizeCatalogVideo, getVideoId, getVideoViews, getAverageWatchTime } from '../components/utils'
+import { useVideoAnalytics, useVideoCatalog } from './usePublicData'
+import { getCatalogByLanguage, normalizeCatalogVideo, getVideoId, getVideoViews, getAverageWatchTime, getVideoAnalytics } from '../utils'
 import { LANGUAGES } from '../constant/constant'
 
 export function useVideoLibrary() {
-  const { catalog, videoRecords } = useDashboard()
+  const catalog = useVideoCatalog()
+  const allAnalytics = useVideoAnalytics('all')
+  const videoRecords = useMemo(() => (allAnalytics.data ? getVideoAnalytics(allAnalytics.data) : []), [allAnalytics.data])
   const [search, setSearch] = useState('')
   const [language, setLanguage] = useState('all')
   const [sort, setSort] = useState('desc')
