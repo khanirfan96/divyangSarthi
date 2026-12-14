@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 
+// Below md, footer carousels show at most this many dots (a window that follows the current page); md and up show all
+const MAX_MOBILE_DOTS = 5
+
 // Picks how many slides are visible from a { minWidth: count } map, e.g. { 0: 1, 768: 3, 1024: 5 }
 function resolvePerView(perView) {
     if (typeof perView === 'number') return perView
@@ -60,22 +63,13 @@ function useSeen(ref) {
  *  holdAutoplay  stops autoplay while true (e.g. while a video in a slide is playing)
  *  label       accessible name used in button labels
  */
-export default function Carousel({
-    items,
-    renderItem,
-    getKey = (_, index) => index,
-    perView = 1,
-    interval = 4000,
-    variant = 'overlay',
-    centered = false,
-    holdAutoplay = false,
-    label = 'slides',
-    className = '',
-}) {
+export default function Carousel({ items, renderItem, getKey = (_, index) => index, perView = 1, interval = 4000, variant = 'overlay',
+    centered = false, holdAutoplay = false, label = 'slides', className = '', }) {
     const visible = Math.max(1, Math.min(usePerView(perView), items.length))
     const pages = centered ? items.length : Math.max(1, Math.ceil(items.length / visible))
     const [rawPage, setPage] = useState(0)
-    const [paused, setPaused] = useState(false)
+    // Users who ask the OS for reduced motion start paused (they can still press Play)
+    const [paused, setPaused] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
     const rootRef = useRef(null)
     const seen = useSeen(rootRef)
     // Clamped during render, so the page stays valid when a resize reduces the page count
@@ -95,21 +89,30 @@ export default function Carousel({
     const offset = (start * 100) / visible
     const isFooter = variant === 'footer'
 
+    // Footer dots on phones: only the window of MAX_MOBILE_DOTS around the current page is shown
+    const windowStart = Math.max(0, Math.min(page - Math.floor(MAX_MOBILE_DOTS / 2), pages - MAX_MOBILE_DOTS))
+    const inMobileWindow = (i) => i >= windowStart && i < windowStart + MAX_MOBILE_DOTS
+
+    // Each dot is a 24x24px button (minimum touch target, WCAG 2.5.8) with the visible dot drawn inside it
     const dots = Array.from({ length: pages }, (_, i) => (
-        <button
-            key={i}
-            type="button"
-            onClick={() => setPage(i)}
-            aria-label={`Go to ${label} ${i + 1}`}
-            aria-current={page === i}
-            className={isFooter
-                ? `h-1.5 rounded-full transition-all ${page === i ? 'w-6 bg-blue-800' : 'w-1.5 bg-slate-300'}`
-                : `h-2.5 rounded-full transition-all ${page === i ? 'w-7 bg-white' : 'w-2.5 bg-white/60'}`}
-        />
+        <button key={i} type="button" onClick={() => setPage(i)} aria-label={`Go to ${label} ${i + 1}`} aria-current={page === i}
+            className={`${isFooter && !inMobileWindow(i) ? 'hidden md:flex' : 'flex'} h-6 min-w-6 shrink-0 items-center justify-center`}
+        >
+            <span aria-hidden="true" className={isFooter ? `h-2.5 rounded-full transition-all ${page === i ? 'w-7 bg-blue-800' : 'w-2.5 bg-slate-300'}`
+                : `h-2.5 rounded-full transition-all ${page === i ? 'w-7 bg-white' : 'w-2.5 bg-white/60'}`} />
+        </button>
     ))
 
     const footerButton = 'flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-800'
     const overlayButton = 'absolute top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow hover:bg-white'
+    const canPause = interval > 0 && pages > 1
+
+    // Moving content needs a pause control (WCAG 2.2.2)
+    const pauseButton = (className, size) => (
+        <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? `Play ${label}` : `Pause ${label}`} className={className}>
+            {paused ? <Play size={size} /> : <Pause size={size} />}
+        </button>
+    )
 
     return (
         <div ref={rootRef} className={className} role="region" aria-roledescription="carousel" aria-label={label}>
@@ -129,7 +132,7 @@ export default function Carousel({
                         })}
                     </ul>
                 ) : (
-                    <ul className="flex transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${offset}%)` }}>
+                    <ul className="flex transition-transform duration-700 ease-in-out motion-reduce:transition-none" style={{ transform: `translateX(-${offset}%)` }}>
                         {items.map((item, index) => (
                             <li key={getKey(item, index)} className={`shrink-0 ${isFooter ? 'px-2' : ''}`} style={{ width: `${100 / visible}%` }}>
                                 {renderItem(item, index, { active: index >= start && index < start + visible, select: () => setPage(Math.floor(index / visible)) })}
@@ -146,20 +149,17 @@ export default function Carousel({
                         <button type="button" onClick={next} aria-label={`Next ${label}`} className={`${overlayButton} right-4`}>
                             <ChevronRight size={24} />
                         </button>
-                        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">{dots}</div>
+                        <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2">{dots}</div>
+                        {canPause && pauseButton('absolute bottom-3 right-4 rounded-full bg-white/80 p-2 shadow hover:bg-white', 16)}
                     </>
                 )}
             </div>
 
             {isFooter && pages > 1 && (
-                <div className="mt-8 flex items-center justify-between">
-                    <div className="flex items-center gap-2">{dots}</div>
-                    <div className="flex items-center gap-3">
-                        {interval > 0 && (
-                            <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? `Play ${label}` : `Pause ${label}`} className={`${footerButton} bg-slate-100 hover:bg-slate-200`}>
-                                {paused ? <Play size={16} /> : <Pause size={16} />}
-                            </button>
-                        )}
+                <div className="mt-8 flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-wrap items-center">{dots}</div>
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                        {canPause && pauseButton(`${footerButton} bg-slate-100 hover:bg-slate-200`, 16)}
                         <button type="button" onClick={previous} aria-label={`Previous ${label}`} className={`${footerButton} bg-white hover:bg-slate-50`}>
                             <ArrowLeft size={18} />
                         </button>

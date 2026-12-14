@@ -18,7 +18,7 @@ export default function CollaborationStats() {
     const filtered = useMemo(() => (search ? states.filter((s) => s.name.toLowerCase().includes(search)) : states), [states, search])
 
     return (
-        <section aria-labelledby="collab-heading" className="mx-auto w-full max-w-330 pb-6">
+        <section aria-labelledby="collab-heading" className="mx-auto w-full max-w-330 px-4 pb-6 sm:px-0">
             <SectionHeading id="collab-heading" center underline>{COLLABORATION_TITLE}</SectionHeading>
 
             <SearchInput id="state-search" value={query} onChange={setQuery} placeholder="Enter state name..." aria-label="Search states"

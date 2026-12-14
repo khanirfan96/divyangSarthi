@@ -56,8 +56,8 @@ export default function SiteFooter() {
 
                         <nav aria-label="Website policies" className="max-w-4xl leading-relaxed">
                             <span className="font-semibold">Website Policies : </span>
-                            {FOOTER_POLICIES.map((p) => (
-                                <span key={p.href}><a href={p.href} className="text-yellow-300 hover:underline">{p.label}</a><span className="mx-1.5 text-white" aria-hidden="true">|</span></span>
+                            {FOOTER_POLICIES.map((p, i) => (
+                                <span key={p.href}>{i > 0 && <span className="mx-1.5 text-white" aria-hidden="true">|</span>}<a href={p.href} className="text-yellow-300 hover:underline">{p.label}</a></span>
                             ))}
                         </nav>
 
@@ -65,7 +65,8 @@ export default function SiteFooter() {
                             {FOOTER_BADGES.map((b) => (
                                 <li key={b.href}>
                                     <a href={b.href} target="_blank" rel="noopener noreferrer" aria-label={b.label} className="block rounded-md bg-white p-1.5">
-                                        <img src={b.image} alt={b.label} loading="lazy" className="h-6 w-auto" />
+                                        {/* Both badges are 4:1; the size attributes keep the link 96x24 even before the lazy image loads */}
+                                        <img src={b.image} alt={b.label} loading="lazy" width="96" height="24" className="h-6 w-auto" />
                                     </a>
                                 </li>
                             ))}
@@ -103,7 +104,8 @@ function QuickLink({ link }) {
 function VisitorCounter() {
     const visitor = useVisitorStats()
     const total = visitor.data?.data?.allTime?.totalVisitors
-    if (visitor.status === 'error') return <p className="text-xs text-slate-300">Unable to load visitor stats</p>
+    // A successful response without the total counts as an error too, so the skeleton never spins forever
+    if (visitor.status === 'error' || (visitor.status === 'success' && total == null)) return <p className="text-xs text-slate-300">Unable to load visitor stats</p>
     return (
         <p className="flex items-center gap-2 text-xs">
             <Users className="h-4 w-4 text-yellow-300" aria-hidden="true" />

@@ -50,5 +50,6 @@ export function useVideoLibrary() {
     [filteredVideos, sort],
   )
 
-  return { catalog, search, setSearch, language, setLanguage, sort, setSort, videos }
+  // total = videos before search/language filters, so "no videos at all" and "no match" can be told apart
+  return { catalog, search, setSearch, language, setLanguage, sort, setSort, videos, total: joinedVideos.length }
 }

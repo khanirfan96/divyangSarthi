@@ -34,8 +34,9 @@ function ExpertCard({ expert, active, onSelect, onPlayingChange }) {
     }
 
     return (
-        <article onClick={active ? undefined : onSelect} className={`rounded-2xl border p-2 transition duration-500 ${active ? 'scale-100 border-blue-200 bg-blue-50/70 opacity-100 shadow-md' : 'scale-[0.92] cursor-pointer border-slate-100 bg-white opacity-50 hover:opacity-70'}`} >
-            <div className="relative aspect-4/5 overflow-hidden rounded-xl bg-slate-200">
+        // Side cards fade only their thumbnail: fading the whole card would drop the text below the 4.5:1 contrast minimum
+        <article onClick={active ? undefined : onSelect} className={`group/card rounded-2xl border p-2 transition duration-500 ${active ? 'scale-100 border-blue-200 bg-blue-50/70 shadow-md' : 'scale-[0.92] cursor-pointer border-slate-100 bg-white'}`} >
+            <div className={`relative aspect-4/5 overflow-hidden rounded-xl bg-slate-200 transition-opacity duration-500 ${active ? '' : 'opacity-50 group-hover/card:opacity-70'}`}>
                 {started ? (
                     <VideoPlayer url={expert.video} title={`${expert.name} feedback`} poster={expert.thumbnail.src} videoRef={videoRef} onPlay={() => onPlayingChange(true)} onPause={handlePause} onEnded={handlePause} className="h-full w-full bg-black object-contain" />
                 ) : (

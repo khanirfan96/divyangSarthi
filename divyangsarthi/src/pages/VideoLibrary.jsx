@@ -45,7 +45,8 @@ export default function VideoLibrary() {
 
   const virtualRows = rowVirtualizer.getVirtualItems()
 
-  const isEmpty = library.catalog.status === 'success' && library.videos.length === 0
+  // Only an empty catalog replaces the table; a search with no match shows the message inside the table
+  const isEmpty = library.catalog.status === 'success' && library.total === 0
 
   return (
     <section className="space-y-6">
@@ -75,10 +76,7 @@ export default function VideoLibrary() {
           Filter by language
         </label>
 
-        <select
-          id="language-filter"
-          value={library.language}
-          onChange={(event) => library.setLanguage(event.target.value)}
+        <select id="language-filter" value={library.language} onChange={(event) => library.setLanguage(event.target.value)}
           className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
         >
           <option value="all">All languages</option>

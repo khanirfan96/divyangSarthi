@@ -24,21 +24,21 @@ const API = {
 // Cache
 const cache = new Map()
 
-// Common GET request with caching
+// Common GET request with caching.
+// force: true skips a finished response but joins a request that is still running,
+// so two callers at once (e.g. React StrictMode's double effect) still make one request.
 function cachedGet(url, force = false) {
-  if (force) {
-    cache.delete(url)
-  }
+  const entry = cache.get(url)
+  if (entry && !(force && entry.settled)) return entry.promise
 
-  if (!cache.has(url)) {
-    const promise = apiClient.get(url).then((response) => response.data)
-      .catch((error) => {
-        cache.delete(url)
-        throw error
-      })
-    cache.set(url, promise)
-  }
-  return cache.get(url)
+  const record = { settled: false, promise: null }
+  record.promise = apiClient.get(url).then((response) => response.data)
+  record.promise.then(
+    () => { record.settled = true },
+    () => { if (cache.get(url) === record) cache.delete(url) }, // failures are not cached
+  )
+  cache.set(url, record)
+  return record.promise
 }
 
 export const fetchDirectoryFilters = ({ type = 'institutes', state = '' } = {}) => {

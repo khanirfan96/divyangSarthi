@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchDemographics, fetchPublicStateSummary, fetchPublicSummary } from '../api'
 import { normalizeDemographics, normalizeStates, normalizeSummary } from '../impact/normalize'
 
-// force: true -> every load and Refresh hits the network (and refreshes the shared cache the landing page uses)
+// force: true -> every load and Refresh hits the network (and refreshes the shared cache the landing page uses).
+// These two are shared cached requests, so they take no abort signal; leaving the page just ignores their result.
 const SECTIONS = {
   summary: [() => fetchPublicSummary({ force: true }), normalizeSummary],
   states: [() => fetchPublicStateSummary({ force: true }), normalizeStates],
@@ -27,7 +28,11 @@ export function useImpactDashboard() {
     const requests = names.map((name) => {
       const [fetcher, normalize] = SECTIONS[name]
       return fetcher({ signal })
-        .then((raw) => { set(name, { status: 'success', data: normalize(raw), error: '', refreshing: false }); return true })
+        .then((raw) => {
+          if (signal.aborted) return false // page left (or StrictMode re-ran the effect): ignore
+          set(name, { status: 'success', data: normalize(raw), error: '', refreshing: false })
+          return true
+        })
         .catch((error) => {
           if (!signal.aborted) set(name, { status: 'error', data: null, error: error.message || 'Request failed', refreshing: false })
           return false
@@ -42,9 +47,10 @@ export function useImpactDashboard() {
 
   useEffect(() => {
     const controller = new AbortController()
+    const pending = inFlight.current // same Set for the hook's lifetime; copied so the cleanup doesn't read the ref
     abortRef.current = controller
     fetchSections(NAMES)
-    return () => { controller.abort(); inFlight.current.clear() }
+    return () => { controller.abort(); pending.clear() }
   }, [fetchSections])
 
   // refresh() = all three, refresh(['states']) = one section. Sections already loading are skipped,

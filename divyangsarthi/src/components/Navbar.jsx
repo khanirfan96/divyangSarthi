@@ -38,8 +38,8 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop */}
-        <nav aria-label="Main" className="hidden gap-1 rounded-xl bg-slate-200/60 p-1 md:flex">
+        {/* Desktop (lg+): the links don't fit beside the logo on tablets, which use the menu button */}
+        <nav aria-label="Main" className="hidden gap-1 rounded-xl bg-slate-200/60 p-1 lg:flex">
           <NavLinks />
         </nav>
 
@@ -54,7 +54,7 @@ export default function Navbar() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 md:hidden"
+            className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
           >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -63,7 +63,7 @@ export default function Navbar() {
 
       {/* Mobile */}
       {open && (
-        <nav id="mobile-menu" aria-label="Main" className="flex flex-col gap-1 border-t border-slate-200/70 bg-white p-3 md:hidden">
+        <nav id="mobile-menu" aria-label="Main" className="flex flex-col gap-1 border-t border-slate-200/70 bg-white p-3 lg:hidden">
           <NavLinks onNavigate={close} />
         </nav>
       )}

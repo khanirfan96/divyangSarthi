@@ -5,8 +5,9 @@ export default function HowItWorks() {
     const { eyebrow, title, background, image, steps } = HOW_IT_WORKS
     return (
         <section aria-labelledby="how-it-works-heading" style={{ backgroundImage: `url(${background})` }}
-            className=" border-y border-slate-200 bg-sky-50 bg-cover bg-center bg-no-repeat sm:-mx-6 sm:py-10" >
-            <div className="mx-72 rounded-3xl border border-slate-200 bg-white/90 px-4 py-8 shadow-sm backdrop-blur-sm sm:px-8 sm:py-9">
+            className="border-y border-slate-200 bg-sky-50 bg-cover bg-center bg-no-repeat py-6 sm:-mx-6 sm:py-10" >
+            {/* Side margin grows with the screen; 2xl keeps the original mx-72 */}
+            <div className="mx-4 rounded-3xl sm:mx-6 xl:mx-40 2xl:mx-72 border border-slate-200 bg-white/90 px-4 py-8 shadow-sm backdrop-blur-sm sm:px-8 sm:py-9">
                 <div className="text-center">
                     <span className="inline-block rounded-md border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-600">{eyebrow}</span>
                     <h2 id="how-it-works-heading" className="mt-3 text-[clamp(1.4rem,2.6vw,1.75rem)] font-bold text-slate-900">{title}</h2>

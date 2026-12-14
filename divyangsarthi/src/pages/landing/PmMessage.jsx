@@ -3,7 +3,8 @@ import { HEADER_LOGOS } from '../../constant/constant'
 // Prime Minister's quote with photo
 export default function PmMessage() {
     return (
-        <div className="flex items-center justify-center mx-auto w-full max-w-330 sm:px-6 sm:py-8 lg:px-8 lg:py-10" aria-labelledby="pm-banner-heading">
+        // px-4 / gap-4 keep the Hindi text and the photo off the screen edges and apart from each other on mobile
+        <div className="flex items-center justify-center gap-4 mx-auto w-full max-w-330 px-4 sm:px-6 sm:py-8 lg:px-8 lg:py-10" aria-labelledby="pm-banner-heading">
             <div className="pt-7" aria-label="Prime Minister's message to the Divyang community" tabIndex={0}>
                 <h1 id="pm-banner-heading" className="sr-only"> प्रधानमंत्री संदेश </h1>
                 <blockquote>
