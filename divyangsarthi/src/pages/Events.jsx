@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
+import { useParams } from '@tanstack/react-router'
 import { CalendarDays, MapPin } from 'lucide-react'
-import PageHeader from '../components/PageHeader'
-import SegmentedControl from '../components/SegmentedControl'
+import { GALLERY_TYPES } from '../constant/constant'
 import StatusPanel from '../components/StatusPanel'
 import EventCard from '../components/EventCard'
 import Skeleton from '../components/Skeleton'
@@ -11,10 +11,10 @@ import { useResource } from '../hooks/useResource'
 import { fetchEvents } from '../api'
 import { findArray, formatDate } from '../utils'
 
-const TABS = [{ id: 'event', label: 'Events' }, { id: 'workshop', label: 'Workshops' }, { id: 'podcast', label: 'Podcasts' }]
-
+// Opened from the Gallery menu: /gallery/<slug> picks Events, Workshops or Podcasts (the router rejects other slugs)
 export default function Events() {
-  const [type, setType] = useState('event')
+  const { type: slug } = useParams({ from: '/gallery/$type' })
+  const { type, label } = GALLERY_TYPES.find((t) => t.slug === slug) ?? GALLERY_TYPES[0]
   const [selected, setSelected] = useState(null)
   const closeModal = useCallback(() => setSelected(null), [])
 
@@ -25,8 +25,7 @@ export default function Events() {
 
   return (
     <section className="space-y-6">
-      <PageHeader eyebrow="Community" title="Events, workshops & podcasts" subtitle="Browse upcoming and past sessions." />
-      <SegmentedControl label="Event type" items={TABS} value={type} onChange={setType} />
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{label}</h1>
 
       {/* While loading, the grid keeps its height with skeleton cards so the page doesn't jump */}
       <StatusPanel status={loading ? 'success' : events.status} error={events.error} onRetry={events.retry} empty={!loading && !items.length}>

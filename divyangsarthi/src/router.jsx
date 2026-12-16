@@ -1,4 +1,5 @@
-import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, notFound, redirect } from '@tanstack/react-router'
+import { GALLERY_TYPES } from './constant/constant'
 import MainLayout from './layouts/Mainlayout'
 import PageSkeleton from './components/PageSkeleton'
 import NotFound from './pages/NotFound'
@@ -56,13 +57,24 @@ const videoRoute = createRoute({
   component: lazyRouteComponent(() => import('./pages/VideoDetail')),
 })
 
-const eventsRoute = createRoute({
+// /gallery/events, /gallery/workshops, /gallery/podcasts: one page, the slug picks the tab. Unknown slugs show Not Found.
+const galleryRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/events',
+  path: '/gallery/$type',
+  beforeLoad: ({ params }) => {
+    if (!GALLERY_TYPES.some((t) => t.slug === params.type)) throw notFound()
+  },
   component: lazyRouteComponent(() => import('./pages/Events')),
 })
 
-const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([dashRoute, overviewRoute, videosRoute]), directoryRoute, impactRoute, videoRoute, eventsRoute])
+// Old address of the Events page
+const eventsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/events',
+  beforeLoad: () => { throw redirect({ to: '/gallery/$type', params: { type: 'events' }, replace: true }) },
+})
+
+const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([dashRoute, overviewRoute, videosRoute]), directoryRoute, impactRoute, videoRoute, galleryRoute, eventsRoute])
 
 export const router = createRouter({
   routeTree,

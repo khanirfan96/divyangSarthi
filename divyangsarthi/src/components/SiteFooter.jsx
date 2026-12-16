@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { ChevronDown, Mail, Phone, Users } from 'lucide-react'
-import Skeleton from '../../components/Skeleton'
-import { FOOTER, FOOTER_BADGES, FOOTER_POLICIES, FOOTER_QUICK_LINKS, FOOTER_SOCIAL } from '../../constant/constant'
-import { useVisitorStats } from '../../hooks/usePublicData'
+import Skeleton from './Skeleton'
+import { FOOTER, FOOTER_BADGES, FOOTER_POLICIES, FOOTER_QUICK_LINKS, FOOTER_SOCIAL } from '../constant/constant'
+import { useVisitorStats } from '../hooks/usePublicData'
 import SocialIcon from './SocialIcon'
 
 export default function SiteFooter() {
@@ -57,7 +57,8 @@ export default function SiteFooter() {
                         <nav aria-label="Website policies" className="max-w-4xl leading-relaxed">
                             <span className="font-semibold">Website Policies : </span>
                             {FOOTER_POLICIES.map((p, i) => (
-                                <span key={p.href}>{i > 0 && <span className="mx-1.5 text-white" aria-hidden="true">|</span>}<a href={p.href} className="text-yellow-300 hover:underline">{p.label}</a></span>
+                                // the spaces around "|" let the line wrap between links (without them the whole list is one unbreakable word on phones)
+                                <span key={p.href}>{i > 0 && <> <span className="mx-0.5 text-white" aria-hidden="true">|</span> </>}<a href={p.href} className="text-yellow-300 hover:underline">{p.label}</a></span>
                             ))}
                         </nav>
 
@@ -112,7 +113,7 @@ function VisitorCounter() {
             Total Visitors:
             {total == null ? (
                 <>
-                    <span className="sr-only">Loading…</span>
+                    <span className="sr-only">Loadingâ€¦</span>
                     <Skeleton key="loading" className="h-4 w-14" color="bg-white/20" />
                 </>
             ) : (

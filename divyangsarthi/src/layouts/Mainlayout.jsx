@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
-import Navbar from '../components/Navbar'
+import SiteHeader from '../components/header/SiteHeader'
+import SiteFooter from '../components/SiteFooter'
 
 export default function MainLayout() {
   return (
@@ -7,10 +8,14 @@ export default function MainLayout() {
         <a href="#main" className="sr-only rounded-lg bg-white px-4 py-2 text-sm font-medium text-indigo-700 shadow focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">
           Skip to content
         </a>
-        <Navbar />
+        <SiteHeader />
         <main id="main" className="mx-auto w-full max-w-full flex-1">
           <Outlet />
         </main>
+        {/* Same width and side spacing the footer had inside the home page */}
+        <div className="mx-auto mt-12 w-full max-w-330 sm:px-6 lg:max-w-full lg:px-8">
+          <SiteFooter />
+        </div>
       </div>
   )
 }

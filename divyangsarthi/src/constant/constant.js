@@ -1,4 +1,4 @@
-import { Monitor, UserRound, Users, GraduationCap, NotebookText, Target, Eye, House, BriefcaseBusiness, Heart } from 'lucide-react'
+import { Monitor, UserRound, Users, GraduationCap, NotebookText, Target, Eye, House, BriefcaseBusiness, Heart, BookOpen, MapPin, Smartphone, LogIn, ArrowUpRight } from 'lucide-react'
 import { imagePath, rawImagePath, responsiveImage, STATE_LOGO_KEYS, STATE_LOGO_WIDTH, stateLogoName } from './images'
 
 export const PERIODS = [
@@ -217,14 +217,50 @@ export const FOOTER = {
   copyright: '© 2026 MANUU, Hyderabad. All Rights Reserved.',
 }
 
+// Sub-menus shared by the header menu and the footer quick links
+const ABOUT_LINKS = [{ label: 'Divyang-SARTHI', href: '/about/divyangsarthi' }, { label: 'MANUU', href: '/about/manuu' }]
+// Gallery pages: /gallery/<slug>, one tab of the Events page each. `type` is the value the events API expects.
+export const GALLERY_TYPES = [
+  { slug: 'events', type: 'event', label: 'Events' },
+  { slug: 'workshops', type: 'workshop', label: 'Workshops' },
+  { slug: 'podcasts', type: 'podcast', label: 'Podcasts' },
+]
+const GALLERY_LINKS = GALLERY_TYPES.map(({ slug, label }) => ({ label, href: `/gallery/${slug}` }))
+
 export const FOOTER_QUICK_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'About', children: [{ label: 'Divyang-SARTHI', href: '/about/divyangsarthi' }, { label: 'MANUU', href: '/about/manuu' }] },
-  { label: 'Gallery', children: [{ label: 'Events', href: '/other/events' }, { label: 'Workshops', href: '/workshop' }, { label: 'Podcasts', href: '/podcast' }] },
+  { label: 'About', children: ABOUT_LINKS },
+  { label: 'Gallery', children: GALLERY_LINKS },
   { label: 'Collaboration', href: '/collaboration' },
   { label: 'Important Links', href: '/important/links' },
   { label: 'Contact Us', href: '/contact' },
   { label: 'Help & Support', href: '/Help' },
+]
+
+/* ---------- Site header menu (dark bar under the logos) ---------- */
+
+// Plain links and dropdowns (children) on the left
+export const MAIN_MENU = [
+  { label: 'Home', href: '/', exact: true },
+  { label: 'About Us', children: ABOUT_LINKS },
+  { label: 'Gallery', children: GALLERY_LINKS },
+  { label: 'Collaboration', href: '/collaboration' },
+  { label: 'Important Links', href: '/important/links' },
+  { label: 'Contact Us', href: '/contact' },
+]
+
+// Highlighted buttons after the links.
+// tone: 'outline' | 'accent' (orange) | 'light' (white). arrow: adds a › after the label. iconAfter: icon goes after the label.
+export const MENU_ACTIONS = [
+  { label: 'Resource Hub', href: '/content', Icon: BookOpen, tone: 'outline', arrow: true },
+  { label: 'Institute & Professional Locator', href: '/directory', Icon: MapPin, tone: 'accent', arrow: true },
+  { label: 'Download App', href: '/download-app', Icon: Smartphone, tone: 'light' },
+]
+
+// Right-hand group, after the divider
+export const ACCOUNT_LINKS = [
+  { label: 'Login', href: '/login', Icon: LogIn, tone: 'outline' },
+  { label: 'Register', href: '/register', Icon: ArrowUpRight, tone: 'light', iconAfter: true },
 ]
 
 export const FOOTER_SOCIAL = [

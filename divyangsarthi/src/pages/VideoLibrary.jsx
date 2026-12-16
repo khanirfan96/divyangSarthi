@@ -61,14 +61,7 @@ export default function VideoLibrary() {
       {/* Search and filters */}
       <div className={`${cardClass} flex flex-col gap-3 p-4 md:flex-row md:items-center`}>
 
-        <SearchInput
-          value={library.search}
-          onChange={library.setSearch}
-          type="text"
-          aria-label="Search video title"
-          placeholder="Search by video title..."
-          iconSize={18}
-          className="flex-1"
+        <SearchInput value={library.search} onChange={library.setSearch} type="text" aria-label="Search video title" placeholder="Search by video title..." iconSize={18} className="flex-1"
           inputClassName="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
         />
 
