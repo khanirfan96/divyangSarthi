@@ -83,6 +83,15 @@ export const IMAGE_SOURCES = {
   // Hashed file names on divyangsarthi.in change on every redeploy, so keep local copies
   'how-it-works-bg': { url: 'https://divyangsarthi.in/assets/Frame-nE2TBRc_.png', raw: true },
   'how-it-works-process': { url: 'https://divyangsarthi.in/assets/process-9fPfTqb1.svg', raw: true },
+  // About Divyang-SARTHI: the features diagram (a 437 KiB SVG with embedded pictures; WebP is far smaller)
+  // and the stack-of-books picture in the page banner
+  'about-features': { url: 'https://divyangsarthi.in/assets/features-CZzdAATn.svg', widths: [640, 1245] },
+  'page-banner-books': { url: 'https://divyangsarthi.in/assets/herobanner1-BUmt1c3D.png', raw: true },
+  // About Divyang-SARTHI carousel: 1200x600 collages of 2-3 photos each (see ABOUT_PHOTO_SLIDES)
+  ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`about-photo-${i + 1}`, { url: `${CDN}/about-us/About_${i + 1}_2.webp`, widths: [640, 1200] }])),
+  // About MANUU carousel (1349x500 each)
+  'manuu-campus': { url: `${CDN}/manuu/manuu.webp`, widths: [640, 1349] },
+  'manuu-department': { url: `${CDN}/manuu/department.webp`, widths: [640, 1349] },
   ...Object.fromEntries(STATE_LOGO_KEYS.map((key) => [stateLogoName(key), { url: STATE_LOGO_URLS[key], widths: [STATE_LOGO_WIDTH] }])),
 }
 

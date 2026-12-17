@@ -67,6 +67,24 @@ const galleryRoute = createRoute({
   component: lazyRouteComponent(() => import('./pages/Events')),
 })
 
+const aboutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/about/divyangsarthi',
+  component: lazyRouteComponent(() => import('./pages/AboutDivyangSarthi')),
+})
+
+const aboutManuuRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/about/manuu',
+  component: lazyRouteComponent(() => import('./pages/AboutManuu')),
+})
+
+const collaborationRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/collaboration',
+  component: lazyRouteComponent(() => import('./pages/Collaboration')),
+})
+
 // Old address of the Events page
 const eventsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -74,7 +92,7 @@ const eventsRoute = createRoute({
   beforeLoad: () => { throw redirect({ to: '/gallery/$type', params: { type: 'events' }, replace: true }) },
 })
 
-const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([dashRoute, overviewRoute, videosRoute]), directoryRoute, impactRoute, videoRoute, galleryRoute, eventsRoute])
+const routeTree = rootRoute.addChildren([dashboardRoute.addChildren([dashRoute, overviewRoute, videosRoute]), directoryRoute, impactRoute, videoRoute, galleryRoute, aboutRoute, aboutManuuRoute, collaborationRoute, eventsRoute])
 
 export const router = createRouter({
   routeTree,

@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Page banner decorations (components/PageBanner): `animate-float` bobs up and down, `animate-spin-slow` turns in place */
+@theme {
+  --animate-float: move5 3s linear infinite;
+  --animate-spin-slow: spin 12s linear infinite;
+
+  @keyframes move5 {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+}
+
 @layer base {
   html { scroll-behavior: smooth; }
   body {

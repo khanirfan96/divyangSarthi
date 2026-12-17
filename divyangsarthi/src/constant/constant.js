@@ -1,5 +1,5 @@
-import { Monitor, UserRound, Users, GraduationCap, NotebookText, Target, Eye, House, BriefcaseBusiness, Heart, BookOpen, MapPin, Smartphone, LogIn, ArrowUpRight } from 'lucide-react'
-import { imagePath, rawImagePath, responsiveImage, STATE_LOGO_KEYS, STATE_LOGO_WIDTH, stateLogoName } from './images'
+import { Monitor, UserRound, Users, GraduationCap, NotebookText, Target, Eye, House, BriefcaseBusiness, Heart, BookOpen, MapPin, Smartphone, LogIn, ArrowUpRight, ClipboardList } from 'lucide-react'
+import { IMAGE_SOURCES, imagePath, rawImagePath, responsiveImage, STATE_LOGO_KEYS, STATE_LOGO_WIDTH, stateLogoName } from './images'
 
 export const PERIODS = [
   { key: 'all', label: 'Today', param: 'all' },
@@ -187,6 +187,94 @@ export const EXPERTS = [
     video: `${TESTIMONIAL_BASE}Videos/Vijay%20Kumar%20ji%20Feedback_HLS/Vijay%20Kumar%20ji%20Feedback.m3u8`,
   },
 ]
+
+/* ---------- About pages (Divyang-SARTHI, MANUU) ---------- */
+
+// Photo carousel slides for components/PhotoGallery:
+//   { name, src, srcSet, full (largest file, used when enlarged), width, height (image pixels),
+//     photos: [{ left, top, width, height }] - where each photo sits inside the image }
+// A slide can be one photo, or a collage of several photos side by side; clicking enlarges the one under the pointer.
+const gallerySlide = (name, width, height, photos = [{ left: 0, top: 0, width, height }]) => ({
+  name, ...responsiveImage(name), full: imagePath(name, IMAGE_SOURCES[name].widths.at(-1)), width, height, photos,
+})
+
+// Divyang-SARTHI: 1200x600 collages of 2-3 photos. [left, right] pixel edges of each photo; all run from y=8 to y=592.
+const ABOUT_PHOTO_SPLITS = [
+  [[8, 450], [458, 730], [738, 1192]],
+  [[8, 395], [403, 1192]],
+  [[8, 802], [810, 1192]],
+  [[8, 806], [814, 1192]],
+  [[8, 806], [814, 1192]],
+  [[8, 605], [613, 1192]],
+  [[8, 482], [490, 1192]],
+  [[8, 605], [613, 1192]],
+  [[8, 605], [613, 1192]],
+]
+export const ABOUT_PHOTO_SLIDES = ABOUT_PHOTO_SPLITS.map((splits, i) =>
+  gallerySlide(`about-photo-${i + 1}`, 1200, 600, splits.map(([left, right]) => ({ left, top: 8, width: right - left, height: 584 }))))
+
+export const MANUU_PHOTO_SLIDES = [gallerySlide('manuu-campus', 1349, 500), gallerySlide('manuu-department', 1349, 500)]
+
+export const ABOUT_FEATURES = {
+  ...responsiveImage('about-features'),
+  width: 1245,
+  height: 591,
+  alt: 'Divyang-SARTHI features: individualized education plans, group learning, behavioral tracking, parent integration, mobile application, student daybook, augmented reality content, responsive interface, progress mapping, and bilingual support',
+}
+
+// Decorations of the navy title banner at the top of inner pages
+export const PAGE_BANNER_SHAPES = {
+  books: rawImagePath('page-banner-books'),
+  planet: '/img/banner-shape-planet.png',
+  bulb: '/img/banner-shape-bulb.png',
+  triangle: '/img/banner-shape-triangle.png',
+}
+
+/* ---------- Collaboration page ---------- */
+
+// The five totals at the top (values from normalizeCollaborationTotals). The first card is highlighted.
+export const COLLABORATION_TOTALS = [
+  { key: 'institutes', label: 'Total Institutes', Icon: House, tone: 'bg-white/10 text-white' },
+  { key: 'professionals', label: 'Total Professionals', Icon: BriefcaseBusiness, tone: 'bg-violet-50 text-violet-600' },
+  { key: 'parents', label: 'Total Parents', Icon: Users, tone: 'bg-teal-50 text-teal-600' },
+  { key: 'pwids', label: 'Total PwIDs', Icon: Heart, tone: 'bg-orange-50 text-orange-500' },
+  { key: 'assessments', label: "Total Baseline Assessments, IEP's Created and Learning In Progress", Icon: ClipboardList, tone: 'bg-emerald-50 text-emerald-600' },
+]
+
+// Number columns of the state table (keys of normalizeStates' row.metrics)
+export const COLLABORATION_COLUMNS = [
+  { key: 'institutes', label: 'Institutes' },
+  { key: 'professionals', label: 'Professionals' },
+  { key: 'parents', label: 'Parents' },
+  { key: 'pwids', label: 'PwIDs' },
+]
+
+// India map colour bands by institute count, highest first (the last one is "no institutes")
+export const MAP_BANDS = [
+  { min: 50, color: '#c5e5d5', label: '50+ Institutes' },
+  { min: 20, color: '#c9e1f5', label: '20-49 Institutes' },
+  { min: 10, color: '#dbd3f3', label: '10-19 Institutes' },
+  { min: 5, color: '#efd2e5', label: '5-9 Institutes' },
+  { min: 1, color: '#f8dfc8', label: '1-4 Institutes' },
+  { min: 0, color: '#e8edf4', label: 'No Data' },
+]
+
+// Map regions (@svg-maps/india ids) whose API state name differs from the map's name. The map predates the
+// 2019-2020 changes: Ladakh is drawn as part of Jammu and Kashmir, and the merged UT of Dadra and Nagar Haveli and
+// Daman and Diu is two regions. Every other region matches the API name ignoring case.
+export const MAP_REGION_STATES = {
+  an: ['andaman and nicobar'],
+  ct: ['chattisgarh', 'chhattisgarh'],
+  jk: ['jammu and kashmir', 'ladakh'],
+  dn: ['dadra and nagar haveli and daman and diu'],
+  dd: ['dadra and nagar haveli and daman and diu'],
+}
+
+// Where to put the name of a region whose shape centre is a poor spot (islands, coastal strips), in map units (612 x 696)
+export const MAP_LABEL_POSITIONS = {
+  gj: { x: 32, y: 338 }, ld: { x: 102, y: 662 }, an: { x: 537, y: 680 }, py: { x: 244, y: 600 }, ap: { x: 263, y: 500 },
+  tn: { x: 211, y: 610 }, br: { x: 369, y: 275 }, or: { x: 340, y: 405 }, wb: { x: 412, y: 310 }, as: { x: 516, y: 271 },
+}
 
 /* ---------- Collaboration statistics ---------- */
 

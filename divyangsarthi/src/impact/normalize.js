@@ -46,6 +46,9 @@ export function normalizeSummary(raw) {
 const LOWER_WORDS = new Set(['and', 'of'])
 const titleCase = (text) => text.trim().split(/\s+/).map((w, i) => (i && LOWER_WORDS.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ')
 
+// Everyone counted as a "professional": educators plus each kind of therapist
+const PROFESSIONAL_FIELDS = ['Educator', 'individualEducators', 'speechTherapists', 'physioTherapists', 'psychologists', 'occupationalTherapists']
+
 const phone = (value) => toNumber(value) || null // 9440931182 / "9440931182" -> number; "", null, 0 -> null
 const text = (value) => String(value ?? '').trim()
 
@@ -82,6 +85,8 @@ export function normalizeStates(raw) {
           institutes: toNumber(s.Institute) ?? institutes.length,
           educators: num(s.Educator),
           parents: withOrganisation + withoutOrganisation,
+          professionals: PROFESSIONAL_FIELDS.reduce((total, field) => total + num(s[field]), 0), // Collaboration page
+          pwids: num(s.Student), // Collaboration page
         },
         // extra numbers shown at the top of the institutes modal
         details: [
@@ -134,13 +139,31 @@ const byLeadingNumber = (a, b) => (parseInt(a.label, 10) || 0) - (parseInt(b.lab
 export function normalizeDemographics(raw) {
   const data = root(raw)
   return {
-    gender: findGroup(data, /gender|sex/i),
+    gender: findGroup(data, /gender|sex/i).sort((a, b) => b.value - a.value), // largest first: Male, Female, Other
     age: findGroup(data, /^age|age[_\s-]?group/i).sort(byLeadingNumber),
   }
 }
-/* ---------- landing page: state collaboration cards ---------- */
+/* ---------- Collaboration page: the five totals ---------- */
 
-const PROFESSIONAL_FIELDS = ['Educator', 'individualEducators', 'speechTherapists', 'physioTherapists', 'psychologists', 'occupationalTherapists']
+// /api/analytics/public/summary -> { institutes, professionals, parents, pwids, assessments }
+// API shape: data = { totalStudents, roles: { Institute, Educator, IndividualEducator, SpeechTherapist, PhysioTherapist,
+// Psychologist, OccupationalTherapist, Parent, ... }, assessments: { disha, entryLevel, ... } }
+const PROFESSIONAL_ROLES = ['Educator', 'IndividualEducator', 'SpeechTherapist', 'PhysioTherapist', 'Psychologist', 'OccupationalTherapist']
+
+export function normalizeCollaborationTotals(raw) {
+  const data = root(raw)
+  const roles = data.roles ?? {}
+  return {
+    institutes: num(roles.Institute ?? data.institutes),
+    professionals: PROFESSIONAL_ROLES.reduce((total, role) => total + num(roles[role]), 0),
+    parents: num(roles.Parent ?? data.parents),
+    pwids: num(data.totalStudents ?? data.students),
+    // "Baseline assessments, IEPs created and learning in progress" (same sum as the old site)
+    assessments: num(data.assessments?.disha) + num(data.assessments?.entryLevel),
+  }
+}
+
+/* ---------- landing page: state collaboration cards ---------- */
 
 // { "punjab": { Institute, Educator, Parent: {...}, Student, ... } } -> [{ id, name, pwids, institutions, professionals, parents }]
 export function normalizeStateCards(raw) {

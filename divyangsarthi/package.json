@@ -11,6 +11,7 @@
     "images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
+    "@svg-maps/india": "^2.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-virtual": "^3.14.29",
