@@ -4,7 +4,7 @@ import SearchInput from '../../components/SearchInput'
 import Skeleton from '../../components/Skeleton'
 import { COLLABORATION_TITLE, STATE_CARD_PER_VIEW, STATE_LOGOS, STATE_METRICS } from '../../constant/constant'
 import { usePublicStateSummary } from '../../hooks/usePublicData'
-import { normalizeStateCards } from '../../impact/normalize'
+import { normalizeStateCards } from '../../collaboration/normalize'
 import { formatNumber } from '../../utils'
 import SectionHeading from './SectionHeading'
 

@@ -1,11 +1,5 @@
-import { Monitor, UserRound, Users, GraduationCap, NotebookText, Target, Eye, House, BriefcaseBusiness, Heart, BookOpen, MapPin, Smartphone, LogIn, ArrowUpRight, ClipboardList } from 'lucide-react'
+import { Monitor, UserRound, Users, GraduationCap, NotebookText, Target, Eye, House, BriefcaseBusiness, Heart, MapPin, ClipboardList, BookOpen } from 'lucide-react'
 import { IMAGE_SOURCES, imagePath, rawImagePath, responsiveImage, STATE_LOGO_KEYS, STATE_LOGO_WIDTH, stateLogoName } from './images'
-
-export const PERIODS = [
-  { key: 'all', label: 'Today', param: 'all' },
-  { key: 'yesterday', label: 'Yesterday', param: 'last_1_day' },
-  { key: 'week', label: 'This Week', param: 'last_7_days' },
-]
 
 export const fieldClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100'
 
@@ -23,13 +17,6 @@ export const BADGE_TONES = {
   plain: 'bg-slate-100 text-slate-600 ring-transparent',
 }
 
-export const tones = {
-  indigo: 'bg-indigo-50 text-indigo-600 ring-indigo-100',
-  emerald: 'bg-emerald-50 text-emerald-600 ring-emerald-100',
-  amber: 'bg-amber-50 text-amber-600 ring-amber-100',
-  sky: 'bg-sky-50 text-sky-600 ring-sky-100',
-}
-
 export const PAGE_SIZE = 10
 
 export const DIRECTORY_TABS = [
@@ -37,17 +24,13 @@ export const DIRECTORY_TABS = [
   { id: 'professionals', label: 'Professionals' },
 ]
 
-export const LANGUAGES = ['English', 'Hindi']
-
-export const TOTAL_ALIASES = ['totalstudents', 'total_students', 'students', 'studentcount', 'totalstudent', 'total']
-
 export const LABEL_KEYS = ['label', 'name', 'category', 'type', 'gender', 'ageGroup', 'age_group', 'disability', '_id', 'key']
 export const VALUE_KEYS = ['count', 'value', 'total', 'students', 'totalStudents']
 
 /* ---------- Landing page ---------- */
 
 // Professionals = every practitioner role in the summary
-export const PROFESSIONAL_KEYS = ['educators', 'individualeducator', 'speechtherapist', 'physiotherapist', 'psychologist', 'occupationaltherapist']
+const PROFESSIONAL_KEYS = ['educators', 'individualeducator', 'speechtherapist', 'physiotherapist', 'psychologist', 'occupationaltherapist']
 
 export const LANDING_STATS = [
   { key: 'institutes', label: 'Institutes', Icon: Monitor, accent: 'bg-amber-200', iconBg: 'bg-amber-50 text-amber-500', tint: 'to-amber-50/70', getValue: (d) => d.institutes },
@@ -66,18 +49,37 @@ export const HEADER_LOGOS = {
   pm: responsiveImage('pm-image'),
 }
 
+// Landing-page carousel and the Important Links page (which shows `desc` too)
 export const STAKEHOLDERS = [
-  { name: 'MeitY', title: 'Ministry of Electronics and Information Technology', url: 'https://www.meity.gov.in/', logo: imagePath('stakeholder-meity', 192) },
-  { name: 'DEPwD', title: 'Department of Empowerment of Persons with Disabilities', url: 'https://depwd.gov.in/', logo: imagePath('stakeholder-depwd', 192) },
-  { name: 'NIEPID', title: 'National Institute for the Empowerment of Persons with Intellectual Disabilities', url: 'https://niepid.nic.in/', logo: imagePath('stakeholder-niepid', 192) },
-  { name: 'PARIVAAR', title: 'PARIVAAR', url: 'https://parivaarncpo.org/', logo: imagePath('stakeholder-parivaar', 192) },
-  { name: 'SNEH', title: 'SNEH (Special Need Education Home)', url: 'https://www.snehnagda.org/', logo: imagePath('stakeholder-sneh', 192) },
-  { name: 'Jaivakeel', title: 'Jai Vakeel Foundation', url: 'https://jaivakeel.org/', logo: imagePath('stakeholder-jaivakeel', 192) },
-  { name: 'NIMHANS', title: 'National Institute of Mental Health and Neurosciences', url: 'https://nimhans.ac.in/', logo: imagePath('stakeholder-nimhans', 192) },
-  { name: 'National Trust', title: 'The National Trust', url: 'https://nationaltrust.nic.in/', logo: imagePath('stakeholder-tnt', 192) },
-  { name: 'RCI', title: 'Rehabilitation Council of India', url: 'https://rehabcouncil.nic.in/', logo: imagePath('stakeholder-rci', 192) },
-  { name: 'ALIMCO', title: 'Artificial Limbs Manufacturing Corporation of India', url: 'https://alimco.in/', logo: imagePath('stakeholder-alimco', 192) },
-  { name: 'NIEPMD', title: 'National Institute for the Empowerment of Persons with Multiple Disabilities', url: 'https://niepmd.nic.in/', logo: imagePath('stakeholder-niepmd', 192) },
+  { name: 'MeitY', title: 'Ministry of Electronics and Information Technology', url: 'https://www.meity.gov.in/', logo: imagePath('stakeholder-meity', 192),
+    desc: "Steering India's digital revolution, the Ministry of Electronics and Information Technology (MeitY) plays a pivotal role. It focuses on two key areas: boosting the electronics industry and shaping the IT landscape..." },
+  { name: 'DEPwD', title: 'Department of Empowerment of Persons with Disabilities', url: 'https://depwd.gov.in/', logo: imagePath('stakeholder-depwd', 192),
+    desc: 'The Department of Empowerment of Persons with Disabilities (DEPwD) in India works tirelessly to improve the lives of millions. It tackles a wide range of issues, from issuing disability certificates to advocating for...' },
+  { name: 'NIEPID', title: 'National Institute for the Empowerment of Persons with Intellectual Disabilities', url: 'https://niepid.nic.in/', logo: imagePath('stakeholder-niepid', 192),
+    desc: "NIEPID, India's leading institute for intellectual disabilities (ID), empowers individuals through programs, research, and advocacy. It offers crucial services like early intervention, education, training, and rehabilitation..." },
+  { name: 'PARIVAAR', title: 'PARIVAAR', url: 'https://parivaarncpo.org/', logo: imagePath('stakeholder-parivaar', 192),
+    desc: 'Multiple Disabilities. PARIVAAR-NCPO is a thought leader in the field of Intellectual & Developmental disabilities with pro-active grass root level organization located in 138 urban, 116 semi-urban and 47 rural...' },
+  { name: 'SNEH', title: 'SNEH (Special Need Education Home)', url: 'https://www.snehnagda.org/', logo: imagePath('stakeholder-sneh', 192),
+    desc: 'SNEH (Special Need Education Home) is a national award-winning organization empowering individuals with intellectual and developmental disabilities through therapy, special education, rehabilitation, and inclusive community programs since 2009.' },
+  { name: 'Jaivakeel', title: 'Jai Vakeel Foundation', url: 'https://jaivakeel.org/', logo: imagePath('stakeholder-jaivakeel', 192),
+    desc: 'Jai Vakeel Foundation, located in Mumbai, Maharashtra, For over 80 years, Jai Vakeel Foundation has supported individuals with Intellectual Disabilities (ID), many from underserved communities...' },
+  { name: 'NIMHANS', title: 'National Institute of Mental Health and Neurosciences', url: 'https://nimhans.ac.in/', logo: imagePath('stakeholder-nimhans', 192),
+    desc: "NIMHANS, India's apex institute for mental health and neurosciences, shines a light on hope. Based in Bangalore, they offer comprehensive care, train professionals, and drive cutting-edge research. From early..." },
+  { name: 'National Trust', title: 'The National Trust', url: 'https://nationaltrust.nic.in/', logo: imagePath('stakeholder-tnt', 192),
+    desc: "India's National Trust, championing 'Empowering Abilities,' fights for individuals with autism, cerebral palsy, and other disabilities. They've provided a lifeline through guardianship, education, training, and..." },
+  { name: 'RCI', title: 'Rehabilitation Council of India', url: 'https://rehabcouncil.nic.in/', logo: imagePath('stakeholder-rci', 192),
+    desc: "India's RCI, acts as the regulatory body for disability rehabilitation and special education. They ensure standardized training, maintain a central register of qualified professionals, and set the bar for ethical practices..." },
+  { name: 'ALIMCO', title: 'Artificial Limbs Manufacturing Corporation of India', url: 'https://alimco.in/', logo: imagePath('stakeholder-alimco', 192),
+    desc: "Artificial Limbs Manufacturing Corporation of India (ALIMCO) is a Schedule 'C' Miniratna Category II Central Public Sector Enterprise, registered under Section 8 (Not for Profit motive) of the Companies Act 2013..." },
+  { name: 'NIEPMD', title: 'National Institute for the Empowerment of Persons with Multiple Disabilities', url: 'https://niepmd.nic.in/', logo: imagePath('stakeholder-niepmd', 192),
+    desc: "NIEPMD, India's champion for individuals with multiple disabilities (deafness, blindness, mental illness, etc.). They offer life-changing programs like B.P.O. training and teacher specialization, conduct research..." },
+]
+
+// Menu -> Important Links: the stakeholders plus the UDID portal
+export const IMPORTANT_LINKS = [
+  ...STAKEHOLDERS,
+  { name: 'UDID', title: 'Unique Disability Identification (UDID)', url: 'https://swavlambancard.gov.in/', logo: imagePath('logo-udid', 192),
+    desc: 'UDID sub scheme is being implemented with a view of creating a National Database for Persons with Disabilities across the country. Under the UDID project, certificates of disability and Unique Disability ...' },
 ]
 
 // 1440x600 originals; rendered at most 1320px wide.
@@ -263,7 +265,7 @@ export const MAP_BANDS = [
 // 2019-2020 changes: Ladakh is drawn as part of Jammu and Kashmir, and the merged UT of Dadra and Nagar Haveli and
 // Daman and Diu is two regions. Every other region matches the API name ignoring case.
 export const MAP_REGION_STATES = {
-  an: ['andaman and nicobar'],
+  an: ['andaman and nicobar', 'andaman and nicobar islands'],
   ct: ['chattisgarh', 'chhattisgarh'],
   jk: ['jammu and kashmir', 'ladakh'],
   dn: ['dadra and nagar haveli and daman and diu'],
@@ -300,9 +302,24 @@ export const FOOTER = {
   phone: '+91 8447 384 384',
   timing: 'Timing: 9:00 AM to 6:00 PM (Monday to Friday)',
   credit: 'Developed by CS & IT, MANUU. Supported by Ministry of Electronics & Information Technology (MeitY), Government of India',
-  wim: { label: 'Web Information Manager Info', href: '/webinfomanager' },
   lastUpdated: '11 Dec 2026',
   copyright: '© 2026 MANUU, Hyderabad. All Rights Reserved.',
+}
+
+// Contact Us page (the footer keeps its own MeitY project email)
+export const CONTACT = {
+  art: responsiveImage('contact-art'),
+  email: 'contact@divyangsarthi.in',
+  emailShown: 'contact[at]divyangsarthi[dot]in', // written out so scrapers don't pick it up
+  phone: '+91 8447 384 384',
+  phoneHref: 'tel:+918447384384',
+  days: 'Monday – Friday',
+  hours: '9:00 AM – 6:00 PM',
+  address: ['Department of Computer Science & Information Technology,', 'Maulana Azad National Urdu University,', 'Gachibowli, Hyderabad, Telangana, India – 500032'],
+  website: 'https://divyangsarthi.in/',
+  directions: 'https://www.google.com/maps/search/?api=1&query=Maulana+Azad+National+Urdu+University+Hyderabad',
+  mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3806.7179799206706!2d78.3608525757797!3d17.425316801710128!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb93f5ada6d80f%3A0x6d6400aee08b61a1!2sMaulana%20Azad%20National%20Urdu%20University!5e0!3m2!1sen!2sin!4v1751611388515!5m2!1sen!2sin',
+  messageLimit: 400,
 }
 
 // Sub-menus shared by the header menu and the footer quick links
@@ -322,7 +339,6 @@ export const FOOTER_QUICK_LINKS = [
   { label: 'Collaboration', href: '/collaboration' },
   { label: 'Important Links', href: '/important/links' },
   { label: 'Contact Us', href: '/contact' },
-  { label: 'Help & Support', href: '/Help' },
 ]
 
 /* ---------- Site header menu (dark bar under the logos) ---------- */
@@ -337,43 +353,51 @@ export const MAIN_MENU = [
   { label: 'Contact Us', href: '/contact' },
 ]
 
-// Highlighted buttons after the links.
-// tone: 'outline' | 'accent' (orange) | 'light' (white). arrow: adds a › after the label. iconAfter: icon goes after the label.
+// Highlighted buttons after the links. tone: 'outline' | 'accent' (orange). arrow: adds a › after the label.
+// (Download App, Login and Register were removed until their pages exist.)
 export const MENU_ACTIONS = [
   { label: 'Resource Hub', href: '/content', Icon: BookOpen, tone: 'outline', arrow: true },
   { label: 'Institute & Professional Locator', href: '/directory', Icon: MapPin, tone: 'accent', arrow: true },
-  { label: 'Download App', href: '/download-app', Icon: Smartphone, tone: 'light' },
 ]
 
-// Right-hand group, after the divider
-export const ACCOUNT_LINKS = [
-  { label: 'Login', href: '/login', Icon: LogIn, tone: 'outline' },
-  { label: 'Register', href: '/register', Icon: ArrowUpRight, tone: 'light', iconAfter: true },
+/* ---------- Resource Hub (/content) ---------- */
+
+// `id` is what the URL carries (?lang=hi); `key` is the language name the video API uses
+export const RESOURCE_LANGUAGES = [
+  { id: 'en', key: 'English', label: 'English', lang: 'en' },
+  { id: 'hi', key: 'Hindi', label: 'हिन्दी', lang: 'hi' },
 ]
+// Section names per language, in page order. They must match each video's `category` from the API.
+export const VIDEO_CATEGORIES = {
+  English: ['Self Help', 'Domestic', 'Academic', 'Self Advocacy', 'School Based Academic'],
+  Hindi: ['आत्म सहायता', 'घरेलू', 'शैक्षणिक', 'स्वयं की पैरवी', 'स्कूल आधारित शैक्षणिक'],
+}
+export const RESOURCE_TEXT = {
+  English: { top: 'Top Performing Content', main: '2D - Animation Content' },
+  Hindi: { top: 'शीर्ष प्रदर्शन सामग्री', main: '2 डी - एनिमेशन कंटेंट' },
+}
+export const TOP_CONTENT_LIMIT = 30
+export const PARENT_REGISTER_URL = 'https://dashboard.divyangsarthi.in/parent-register'
+
+// Content Analytics reporting periods (ids are the API's `period` values); `compare` labels the % change, none for all time
+export const ANALYTICS_PERIODS = [
+  { id: 'last_7_days', label: 'Last 7 Days', compare: 'vs last 7 days' },
+  { id: 'last_30_days', label: 'Last 30 Days', compare: 'vs last 30 days' },
+  { id: 'last_90_days', label: 'Last 90 Days', compare: 'vs last 90 days' },
+  { id: 'last_180_days', label: 'Last 180 Days', compare: 'vs last 180 days' },
+  { id: 'last_365_days', label: 'Last 12 Months', compare: 'vs last 12 months' },
+  { id: 'all', label: 'All Time' },
+]
+export const DEFAULT_ANALYTICS_PERIOD = 'all'
+// Map colours from fewest to most views (Content Analytics), and the colour for states with none
+export const VIEW_SCALE = ['#f8dfc8', '#efd2e5', '#dbd3f3', '#c9e1f5', '#c5e5d5']
+export const VIEW_SCALE_EMPTY = '#e8edf4'
 
 export const FOOTER_SOCIAL = [
   { key: 'x', label: 'X (Twitter)', href: 'https://x.com/DivyangSARTHI' },
   { key: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/divyangsarthi.in/' },
   { key: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/DivyangSarthiDotin/' },
   { key: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@DivyangSarthi_in' },
-]
-
-export const FOOTER_POLICIES = [
-  { label: 'Copyright', href: '/copyright' },
-  { label: 'Privacy', href: '/privacy' },
-  { label: 'Terms & Conditions', href: '/terms-conditions' },
-  { label: 'Hyperlinking', href: '/hyperlinking' },
-  { label: 'Security', href: '/security' },
-  { label: 'Accessibility', href: '/accessibility' },
-  { label: 'Feedback', href: '/feedback' },
-  { label: 'Sitemap', href: '/website-sitemap' },
-  { label: 'Quality Policy', href: '/quality-policy' },
-  { label: 'CMAP Policy', href: '/cmap-policy' },
-  { label: 'CAP Policy', href: '/cap-policy' },
-  { label: 'CRP Policy', href: '/crp-policy' },
-  { label: 'Website Monitoring Plan', href: '/website-monitoring-plan' },
-  { label: 'Contingency Management Plan', href: '/contingency-management-plan' },
-  { label: 'Disclaimer', href: '/disclaimer' },
 ]
 
 export const FOOTER_BADGES = [

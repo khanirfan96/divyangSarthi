@@ -24,13 +24,14 @@ export default function Events() {
   const items = findArray(events.data).filter((item) => item.Status !== false) // hide inactive items
 
   return (
-    <section className="space-y-6">
+    // Centred like the other menu pages: at most 3 cards of ~370px across, with breathing room at the sides
+    <section className="mx-auto max-w-300 space-y-6 px-4 pt-8 sm:px-6 sm:pt-10">
       <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{label}</h1>
 
       {/* While loading, the grid keeps its height with skeleton cards so the page doesn't jump */}
       <StatusPanel status={loading ? 'success' : events.status} error={events.error} onRetry={events.retry} empty={!loading && !items.length}>
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {loading ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-150" rounded="rounded-3xl" color="bg-slate-200/60" />)
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {loading ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-110" rounded="rounded-2xl" color="bg-slate-200/60" />)
             : items.map((item) => <EventCard key={item.id} event={item} onOpen={setSelected} />)}
         </div>
       </StatusPanel>

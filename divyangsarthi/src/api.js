@@ -1,7 +1,5 @@
-
 import axios from 'axios'
 import { PAGE_SIZE } from './constant/constant'
-import { findArray, getVideoViews, normalizeVideo } from './utils'
 
 const API_BASE = 'https://micro.backend.divyangsarthi.in'
 
@@ -12,14 +10,6 @@ const apiClient = axios.create({
     Accept: 'application/json',
   },
 })
-
-const API = {
-  visitorStats: '/api/analytics/visitor/stats',
-
-  videoCatalog: '/api/content/videos-list/by-language',
-
-  videoAnalytics: (period = 'all') => `/api/analytics/dashboard/public/video?period=${encodeURIComponent(period)}`,
-}
 
 // Cache
 const cache = new Map()
@@ -70,45 +60,74 @@ export async function fetchDirectory({ type, page, state, district, role, search
 }
 
 // Visitor Stats
-export const fetchVisitorStats = ({ force = false } = {}) => cachedGet(API.visitorStats, force)
+export const fetchVisitorStats = ({ force = false } = {}) => cachedGet('/api/analytics/visitor/stats', force)
 
-// Public platform summary (landing page stats, Impact KPIs). Cached; pass force: true to always hit the network.
+// Public platform summary (landing page stats, Collaboration totals). Cached; pass force: true to always hit the network.
 export const fetchPublicSummary = ({ force = false } = {}) => cachedGet('/api/analytics/public/summary', force)
 
-// State-wise counts (landing page collaboration cards, Impact state table). Cached; force: true skips the cache.
+// State-wise counts (landing page collaboration cards, Collaboration table and map). Cached; force: true skips the cache.
 export const fetchPublicStateSummary = ({ force = false } = {}) => cachedGet('/api/analytics/public/state-summary', force)
 
-// Video Catalog
-export const fetchVideoCatalog = ({ force = false } = {}) => cachedGet(API.videoCatalog, force)
+// Resource Hub: every video, by language -> { English: [video], Hindi: [video] }. Cached for the session (~540 KB).
+// A video: { id, title, category, language, thumbnail, video (mp4), youtubeUrl, tlmUrl, taskAnalysisUrl, isNew, views }
+const toVideo = (v) => ({
+  id: String(v._id),
+  title: v.title?.trim() || 'Untitled video',
+  category: v.category ?? '',
+  language: v.language ?? '',
+  thumbnail: v.gif || v.thumbnail || '',
+  video: v.video || '',
+  youtubeUrl: v.youtubeUrl?.trim() || '',
+  tlmUrl: v.tlmUrl || '',
+  taskAnalysisUrl: v.taskAnalysisUrl || '',
+  isNew: v.isNewVideo === true || v.isNewVideo === 'true',
+  views: Number(v.watchCount) || 0,
+})
+export const fetchVideoLibrary = ({ force = false } = {}) => cachedGet('/api/content/videos-list/by-language', force).then((raw) => {
+  const data = raw?.data ?? {}
+  return { English: (data.english ?? []).map(toVideo), Hindi: (data.hindi ?? []).map(toVideo) }
+})
 
-// Video Analytics
-export const fetchVideoAnalytics = ({ period = 'all', force = false } = {}) => cachedGet(API.videoAnalytics(period), force)
-
-// Impact dashboard demographics (summary and state-wise data reuse fetchPublicSummary / fetchPublicStateSummary).
-const get = (url) => ({ signal } = {}) => apiClient.get(url, { signal }).then((response) => response.data)
-export const fetchDemographics = get('/api/analytics/demographics')
-
-
-// Trending: one cached request per language, so a tab that has loaded never refetches.
-// Loaded items are also kept by id, as the fallback for the detail page.
-const trendingById = new Map()
-export const fetchTrending = (language) => cachedGet(`/api/content/videos/trending?limit=10&language=${language}`).then((raw) => {
-    const videos = findArray(raw).map((item) => normalizeVideo(item, language))
-    videos.forEach((video) => video.id && trendingById.set(video.id, video))
-    return videos
+// Content Analytics: video views and watch time for one period (see ANALYTICS_PERIODS). Cached per period.
+// -> { summary: { totalViews, totalWatchTimeHrs, avgWatchTimeSeconds, *Change (% vs previous period, null for all time) },
+//      states: [{ id, name, views }] (Indian states only), topStates: [{ name, views }] (10),
+//      videos: [{ id, title, thumbnail, views, watchHrs, avgSeconds }] (most viewed first) }
+export const fetchContentAnalytics = ({ period, force = false }) =>
+  cachedGet(`/api/analytics/dashboard/public/video?period=${encodeURIComponent(period)}`, force).then((raw) => {
+    const data = raw?.data ?? {}
+    const state = (s) => ({ id: String(s.state ?? '').trim().toLowerCase(), name: String(s.state ?? '').trim(), views: Number(s.views) || 0 })
+    return {
+      summary: data.summary ?? {},
+      states: (data.viewsByRegion ?? []).map(state).filter((s) => s.id && s.id !== 'unknown'),
+      topStates: (data.topStatesByViews ?? []).map(state).filter((s) => s.id && s.id !== 'unknown').slice(0, 10),
+      videos: (data.topVideos ?? []).map((v) => ({
+        id: String(v.resourceId),
+        title: v.title?.trim() || 'Untitled video',
+        thumbnail: v.thumbnail || '',
+        views: Number(v.views) || 0,
+        watchHrs: Number(v.totalWatchTimeHrs) || 0,
+        avgSeconds: Number(v.avgWatchTimeSeconds) || 0,
+      })).sort((a, b) => b.views - a.views),
+    }
   })
 
-// Detail: if the request fails, use the item already loaded in the trending cache before giving up
-export const fetchVideo = (id) => cachedGet(`/api/content/videos/${encodeURIComponent(id)}`)
-    .then((raw) => normalizeVideo(raw?.data ?? raw, ''))
-    .catch((error) => trendingById.get(id) ?? Promise.reject(error))
-
-// Watch counts: fetched once per session and kept as Map(resourceId -> count). A failure is not cached.
-let watchCounts
-export const fetchWatchCounts = () =>
-(watchCounts ??= apiClient.get('/api/analytics/video/public/watch-counts')
-  .then(({ data }) => new Map(findArray(data).map((r) => [String(r.resourceId), getVideoViews(r)])))
-  .catch((error) => { watchCounts = null; throw error }))
+// Gender and age breakdown (Collaboration page charts)
+export const fetchDemographics = ({ signal } = {}) => apiClient.get('/api/analytics/demographics', { signal }).then((response) => response.data)
 
 // Events / workshops / podcasts: cached by type
 export const fetchEvents = (type) => cachedGet(`/api/admin/events/getevents/${type}`)
+
+// CAPTCHA: the session lives in a cookie, so these calls send credentials.
+// Responses are { success, message, data }; failures carry the server's message (see apiErrorMessage).
+const withSession = { withCredentials: true }
+const payload = (response) => response.data?.data ?? response.data
+export const fetchCaptcha = (type = 'visual') => apiClient.get(`/api/recaptcha/${type}`, withSession).then(payload) // { captchaId, captchaSvg | questionSvg, question }
+export const verifyCaptcha = (captchaId, code) => apiClient.post('/api/recaptcha/verify', { captchaId, code }, withSession).then((r) => r.data)
+export const fetchCaptchaAudio = (captchaId) => apiClient.get(`/api/recaptcha/audio/${encodeURIComponent(captchaId)}`, withSession).then(payload) // { audioUrl }
+
+// Email one-time code (needs a verified captcha) and the Contact Us form
+export const sendEmailOtp = (email, captchaId) => apiClient.post('/api/auth/send-otp', { email, captchaId }, withSession).then((r) => r.data)
+export const verifyEmailOtp = (email, otp) => apiClient.post('/api/auth/verify-otp', { email, otp }, withSession).then((r) => r.data)
+export const submitContactMessage = (form) => apiClient.post('/api/analytics/getInTouch', form, withSession).then((r) => r.data)
+
+export const apiErrorMessage = (error, fallback) => error?.response?.data?.message || error?.response?.data?.error || fallback

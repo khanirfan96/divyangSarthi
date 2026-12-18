@@ -1,5 +1,5 @@
-import { fetchDemographics, fetchPublicStateSummary, fetchPublicSummary, fetchVideoAnalytics, fetchVideoCatalog, fetchVisitorStats } from '../api'
-import { normalizeDemographics } from '../impact/normalize'
+import { fetchDemographics, fetchPublicStateSummary, fetchPublicSummary, fetchVisitorStats } from '../api'
+import { normalizeDemographics } from '../collaboration/normalize'
 import { useResource } from './useResource'
 
 // Each component loads only the data it shows. The fetchers are cached per URL for the session,
@@ -13,8 +13,3 @@ export const usePublicStateSummary = () => useResource((force) => fetchPublicSta
 
 // { gender: [{ label, value }], age: [{ label, value }] } - the shape GenderCard / AgeCard expect
 export const useDemographics = () => useResource((_force, signal) => fetchDemographics({ signal }).then(normalizeDemographics), [])
-
-export const useVideoCatalog = () => useResource((force) => fetchVideoCatalog({ force }), [])
-
-// period: 'all' | 'last_1_day' | 'last_7_days' ...
-export const useVideoAnalytics = (period) => useResource((force) => fetchVideoAnalytics({ period, force }), [period])

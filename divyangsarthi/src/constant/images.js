@@ -75,6 +75,7 @@ export const IMAGE_SOURCES = {
   'stakeholder-rci': { url: `${CDN}/Stakeholders/rci.webp`, widths: [192] },
   'stakeholder-alimco': { url: `${CDN}/Stakeholders/alimco.webp`, widths: [192] },
   'stakeholder-niepmd': { url: `${CDN}/Stakeholders/niepmd-logo.webp`, widths: [192] },
+  'logo-udid': { url: `${CDN}/logos/UDID-Logo.webp`, widths: [192] },
   // 1080x1920 originals, shown ~280px wide inside the expert cards
   'expert-ganesh': { url: `${TESTIMONIALS}/Sri+Ganesh+Sheregar+Image.webp`, widths: [320, 640] },
   'expert-pankaj': { url: `${TESTIMONIALS}/Dr.+Pankaj+Maru+Image.webp`, widths: [320, 640] },
@@ -87,6 +88,8 @@ export const IMAGE_SOURCES = {
   // and the stack-of-books picture in the page banner
   'about-features': { url: 'https://divyangsarthi.in/assets/features-CZzdAATn.svg', widths: [640, 1245] },
   'page-banner-books': { url: 'https://divyangsarthi.in/assets/herobanner1-BUmt1c3D.png', raw: true },
+  // Contact Us: person-at-a-desk picture beside the intro (500x384)
+  'contact-art': { url: 'https://divyangsarthi.in/assets/banner-image1-3uU8hQvO.png', widths: [180, 360] },
   // About Divyang-SARTHI carousel: 1200x600 collages of 2-3 photos each (see ABOUT_PHOTO_SLIDES)
   ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`about-photo-${i + 1}`, { url: `${CDN}/about-us/About_${i + 1}_2.webp`, widths: [640, 1200] }])),
   // About MANUU carousel (1349x500 each)

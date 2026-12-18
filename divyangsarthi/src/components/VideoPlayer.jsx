@@ -36,12 +36,10 @@ function useHls(videoRef, url, enabled, onFatal) {
 
 /**
  * YouTube links play in an embed, anything else in a <video> tag (HLS .m3u8 included),
- * with a fallback link if the browser can't play it.
+ * with native controls, starting as soon as it loads, and a fallback link if the browser can't play it.
  *  videoRef  optional ref to the <video> element, so a parent can call play()
- *  autoPlay  start as soon as it loads (default true)
- *  controls  show the native controls (default true)
  */
-export default function VideoPlayer({ url, title, poster, videoRef, autoPlay = true, controls = true, onPlay, onPause, onEnded, className = 'h-full w-full' }) {
+export default function VideoPlayer({ url, title, poster, videoRef, onPlay, onPause, onEnded, className = 'h-full w-full' }) {
   const [failed, setFailed] = useState(false)
   const ownRef = useRef(null)
   const ref = videoRef ?? ownRef
@@ -63,8 +61,8 @@ export default function VideoPlayer({ url, title, poster, videoRef, autoPlay = t
       src={hls ? undefined : url}
       title={title}
       poster={poster || undefined}
-      controls={controls}
-      autoPlay={autoPlay}
+      controls
+      autoPlay
       playsInline
       preload="metadata"
       onPlay={onPlay}

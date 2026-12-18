@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, Mail, Phone, Users } from 'lucide-react'
 import Skeleton from './Skeleton'
-import { FOOTER, FOOTER_BADGES, FOOTER_POLICIES, FOOTER_QUICK_LINKS, FOOTER_SOCIAL } from '../constant/constant'
+import { FOOTER, FOOTER_BADGES, FOOTER_QUICK_LINKS, FOOTER_SOCIAL } from '../constant/constant'
 import { useVisitorStats } from '../hooks/usePublicData'
 import SocialIcon from './SocialIcon'
 
@@ -52,16 +52,6 @@ export default function SiteFooter() {
                     </div>
 
                     <div className="flex flex-col items-center gap-4 text-center text-sm">
-                        <p className="font-semibold">Web Information Manager (WIM): <a href={FOOTER.wim.href} className="font-normal text-yellow-300 hover:underline">{FOOTER.wim.label}</a></p>
-
-                        <nav aria-label="Website policies" className="max-w-4xl leading-relaxed">
-                            <span className="font-semibold">Website Policies : </span>
-                            {FOOTER_POLICIES.map((p, i) => (
-                                // the spaces around "|" let the line wrap between links (without them the whole list is one unbreakable word on phones)
-                                <span key={p.href}>{i > 0 && <> <span className="mx-0.5 text-white" aria-hidden="true">|</span> </>}<a href={p.href} className="text-yellow-300 hover:underline">{p.label}</a></span>
-                            ))}
-                        </nav>
-
                         <ul className="flex gap-2">
                             {FOOTER_BADGES.map((b) => (
                                 <li key={b.href}>
@@ -113,7 +103,7 @@ function VisitorCounter() {
             Total Visitors:
             {total == null ? (
                 <>
-                    <span className="sr-only">Loadingâ€¦</span>
+                    <span className="sr-only">Loading…</span>
                     <Skeleton key="loading" className="h-4 w-14" color="bg-white/20" />
                 </>
             ) : (

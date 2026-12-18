@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react'
-import { ACCOUNT_LINKS, MAIN_MENU, MENU_ACTIONS } from '../../constant/constant'
+import { MAIN_MENU, MENU_ACTIONS } from '../../constant/constant'
 
 const link = 'inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-white/10'
 const activeLink = 'bg-white/10 ring-1 ring-white/20' // the "Home" pill
@@ -9,7 +9,6 @@ const button = 'inline-flex items-center justify-center gap-2 whitespace-nowrap 
 const TONES = {
     outline: 'border border-white/25 bg-white/5 text-white hover:bg-white/10',
     accent: 'bg-orange-300 text-slate-900 hover:bg-orange-200',
-    light: 'bg-white text-slate-900 hover:bg-slate-100',
 }
 
 // App routes ("/...") use the router; anything else opens in a new tab
@@ -88,15 +87,14 @@ function NavLinks({ stacked = false, onNavigate }) {
     )
 }
 
-function ActionLinks({ items, stacked = false, onNavigate }) {
+function ActionLinks({ stacked = false, onNavigate }) {
     return (
         <ul className={stacked ? 'flex flex-col gap-2' : 'flex items-center gap-2'}>
-            {items.map(({ label, href, Icon, tone, arrow, iconAfter }) => (
+            {MENU_ACTIONS.map(({ label, href, Icon, tone, arrow }) => (
                 <li key={label}>
                     <MenuLink href={href} onClick={onNavigate} className={`${button} ${TONES[tone]} ${stacked ? 'w-full' : ''}`}>
-                        {!iconAfter && <Icon size={15} aria-hidden="true" />}
+                        <Icon size={15} aria-hidden="true" />
                         {label}
-                        {iconAfter && <Icon size={15} aria-hidden="true" />}
                         {arrow && <ChevronRight size={15} aria-hidden="true" />}
                     </MenuLink>
                 </li>
@@ -106,7 +104,7 @@ function ActionLinks({ items, stacked = false, onNavigate }) {
 }
 
 // Dark menu bar; stays at the top of the screen while scrolling.
-// 2xl (1536px) and up: everything in one row (it needs ~1400px). Below that: a "Menu" button opens the same links as a stacked panel.
+// lg (1024px) and up: everything in one row, centred (it needs ~820px). Below that: a "Menu" button opens the same links as a stacked panel.
 export default function MainMenu() {
     const [open, setOpen] = useState(false)
     const close = () => setOpen(false)
@@ -121,29 +119,24 @@ export default function MainMenu() {
 
     return (
         <nav aria-label="Main" className="sticky top-0 z-30 bg-[#0f1a33] shadow-md">
-            <div className="mx-auto flex min-h-14 max-w-360 items-center justify-between gap-4 px-4 py-2 sm:px-6">
-                <div className="hidden items-center gap-3 2xl:flex">
+            <div className="mx-auto flex min-h-14 max-w-360 items-center gap-4 px-4 py-2 sm:px-6 lg:justify-center">
+                <div className="hidden items-center gap-3 lg:flex">
                     <NavLinks />
-                    <ActionLinks items={MENU_ACTIONS} />
+                    <ActionLinks />
                 </div>
 
                 <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="main-menu-panel"
-                    className={`${link} text-sm 2xl:hidden`}
+                    className={`${link} text-sm lg:hidden`}
                 >
                     {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}Menu
                 </button>
-
-                <div className="flex items-center">
-                    <span className="mr-4 hidden h-8 w-px bg-white/20 2xl:block" aria-hidden="true" />
-                    <ActionLinks items={ACCOUNT_LINKS} />
-                </div>
             </div>
 
             {open && (
-                <div id="main-menu-panel" className="max-h-[calc(100vh-3.5rem)] overflow-y-auto border-t border-white/10 px-4 pb-5 pt-3 sm:px-6 2xl:hidden">
+                <div id="main-menu-panel" className="max-h-[calc(100vh-3.5rem)] overflow-y-auto border-t border-white/10 px-4 pb-5 pt-3 sm:px-6 lg:hidden">
                     <NavLinks stacked onNavigate={close} />
                     <div className="mt-4 border-t border-white/10 pt-4">
-                        <ActionLinks items={MENU_ACTIONS} stacked onNavigate={close} />
+                        <ActionLinks stacked onNavigate={close} />
                     </div>
                 </div>
             )}

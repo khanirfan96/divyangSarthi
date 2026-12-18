@@ -10,7 +10,7 @@ import InstituteDetailsPanel from '../components/InstituteDetailsPanel'
 import { AgeCard, GenderCard } from '../components/DemographicsCards'
 import { COLLABORATION_TOTALS, cardClass } from '../constant/constant'
 import { useDemographics, usePublicStateSummary, usePublicSummary } from '../hooks/usePublicData'
-import { normalizeCollaborationTotals, normalizeStates } from '../impact/normalize'
+import { normalizeCollaborationTotals, normalizeStates } from '../collaboration/normalize'
 import { formatNumber } from '../utils'
 
 const sectionCard = `${cardClass} overflow-hidden`

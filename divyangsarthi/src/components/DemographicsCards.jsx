@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useState } from 'react'
 import { BarChart3, Users } from 'lucide-react'
 import StatusPanel from './StatusPanel'
 import { formatNumber } from '../utils'
@@ -8,11 +8,100 @@ const GENDER_COLORS = { male: '#c7dff4', female: '#f8dfc8', other: '#ddd6f3' }
 const FALLBACK_COLORS = ['#c9e8d6', '#fbe7a8', '#f5c6d0', '#cfd8dc']
 const BAR = '#c7dff4'
 const BAR_TOP = '#c3e6d4'
-const tick = { fontSize: 12, fill: '#64748b' }
 
 const sum = (items) => items.reduce((total, item) => total + item.value, 0)
 const percent = (value, total) => (total ? ((value / total) * 100).toFixed(2) : '0.00')
 const compact = (v) => (v >= 1000 ? `${v / 1000}k` : v)
+
+// Axis top and step for 4 gridline intervals with round numbers (e.g. max 48,000 -> 0, 15k, 30k, 45k, 60k)
+function niceAxis(max, intervals = 4) {
+    if (max <= 0) return { top: intervals, step: 1 }
+    const raw = max / intervals
+    const power = 10 ** Math.floor(Math.log10(raw))
+    const step = [1, 1.5, 2, 2.5, 3, 5, 10].map((n) => n * power).find((n) => n >= raw)
+    return { top: step * intervals, step }
+}
+
+const tooltipClass = 'pointer-events-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-center shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+
+// Ring chart drawn with SVG arcs, starting at 12 o'clock and going clockwise, 2° gap between slices.
+// Hovering a slice shows its numbers in the middle.
+function Donut({ items, total }) {
+    const [active, setActive] = useState(null)
+    const R = 89 // centre line of the ring (outer 100, inner 78, as a share of the 200-unit box)
+    const C = 2 * Math.PI * R
+    const gap = items.length > 1 ? 2 : 0
+    const sweeps = items.map((item) => (total ? (item.value / total) * 360 : 0))
+    const slices = items.map((item, i) => ({
+        item,
+        start: sweeps.slice(0, i).reduce((a, b) => a + b, 0), // degrees before this slice
+        length: Math.max(sweeps[i] ? 0.6 : 0, sweeps[i] - gap),
+    }))
+
+    return (
+        <div className="relative mx-auto aspect-square h-full max-w-full" onMouseLeave={() => setActive(null)}>
+            <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
+                {slices.map(({ item, start: from, length }) => (
+                    <circle key={item.label} cx="100" cy="100" r={R} fill="none" stroke={item.color} strokeWidth="22"
+                        strokeDasharray={`${(length / 360) * C} ${C}`} strokeDashoffset={-(from / 360) * C}
+                        className={`transition-opacity ${active && active !== item ? 'opacity-60' : ''}`}
+                        onMouseEnter={() => setActive(item)}
+                    />
+                ))}
+            </svg>
+            {active && (
+                <div className="absolute inset-0 grid place-items-center">
+                    <div className={tooltipClass}>
+                        <p className="text-xs text-slate-600">{active.label}</p>
+                        <p className="text-sm font-semibold text-slate-900">{formatNumber(active.value)} ({percent(active.value, total)}%)</p>
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}
+
+// Column chart: dashed gridlines, value axis on the left, one rounded bar per group (the largest highlighted).
+// Hovering a column shows its numbers above the bar.
+function Columns({ items, total, top }) {
+    const [active, setActive] = useState(null)
+    const axis = niceAxis(Math.max(0, ...items.map((item) => item.value)))
+    const ticks = Array.from({ length: 5 }, (_, i) => axis.step * (4 - i))
+
+    return (
+        <div className="flex h-full flex-col">
+            <div className="flex min-h-0 flex-1">
+                <div className="flex w-11 shrink-0 flex-col justify-between pr-2 text-right text-xs tabular-nums text-slate-500">
+                    {ticks.map((t) => <span key={t} className="-my-2 leading-4">{compact(t)}</span>)}
+                </div>
+                <div className="relative flex-1" onMouseLeave={() => setActive(null)}>
+                    <div className="absolute inset-0 flex flex-col justify-between">
+                        {ticks.map((t) => <span key={t} className="border-t border-dashed border-slate-200" />)}
+                    </div>
+                    <div className="absolute inset-0 flex items-end">
+                        {items.map((item) => (
+                            <div key={item.label} className={`relative flex h-full flex-1 items-end justify-center px-1 ${active === item ? 'bg-slate-100' : ''}`}
+                                onMouseEnter={() => setActive(item)}
+                            >
+                                <span className="w-full max-w-13 rounded-lg" style={{ height: `${(item.value / axis.top) * 100}%`, background: item === top ? BAR_TOP : BAR }} />
+                                {active === item && (
+                                    <div className={`${tooltipClass} absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap`} style={{ bottom: `calc(${(item.value / axis.top) * 100}% + 8px)` }}>
+                                        <p className="text-xs text-slate-600">{item.label}</p>
+                                        <p className="text-sm font-semibold text-slate-900">Records: {formatNumber(item.value)} ({percent(item.value, total)}%)</p>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+            <div className="ml-11 flex pt-2 text-xs text-slate-500">
+                {items.map((item) => <span key={item.label} className="flex-1 text-center">{item.label}</span>)}
+            </div>
+            <p className="ml-11 mt-3 text-center text-xs text-slate-400">Age (years)</p>
+        </div>
+    )
+}
 
 function ChartCard({ title, subtitle, icon: Icon, state, onRetry, empty, children }) {
     return (
@@ -43,25 +132,7 @@ export function GenderCard({ state, onRetry }) {
         <ChartCard title="Gender distribution" subtitle="Community composition by gender" icon={Users} state={state} onRetry={onRetry} empty={items.length === 0}>
             {/* The donut is decorative; the legend list below carries the same numbers as text */}
             <div aria-hidden="true" className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                        <Pie data={colored} dataKey="value" nameKey="label" innerRadius="78%" outerRadius="100%" startAngle={90} endAngle={-270} paddingAngle={2} stroke="none">
-                            {colored.map((item) => <Cell key={item.label} fill={item.color} />)}
-                        </Pie>
-                        <Tooltip
-                            formatter={(value, name) => [`${formatNumber(value)} (${percent(value, total)}%)`, name]}
-                            contentStyle={{
-                                backgroundColor: '#ffffff',
-                                border: '1px solid #e2e8f0',
-                                borderRadius: 12,
-                                boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)',
-                                padding: '8px 12px',
-                            }}
-                            itemStyle={{ color: '#0f172a', fontWeight: 600, fontSize: 13 }}
-                            labelStyle={{ color: '#475569', fontSize: 12 }}
-                        />
-                    </PieChart>
-                </ResponsiveContainer>
+                <Donut items={colored} total={total} />
             </div>
 
             <ul className="mt-6 space-y-3">
@@ -98,24 +169,7 @@ export function AgeCard({ state, onRetry }) {
             )}
 
             <div aria-hidden="true" className="mt-6 h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={items} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
-                        <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#e2e8f0" />
-                        <XAxis
-                            dataKey="label"
-                            tickLine={false}
-                            axisLine={false}
-                            tick={tick}
-                            height={44}
-                            label={{ value: 'Age (years)', position: 'insideBottom', offset: -4, fill: '#94a3b8', fontSize: 12 }}
-                        />
-                        <YAxis tickLine={false} axisLine={false} tick={tick} width={44} tickFormatter={compact} />
-                        <Tooltip cursor={{ fill: '#f1f5f9' }} formatter={(value) => [`${formatNumber(value)} (${percent(value, total)}%)`, 'Records']} />
-                        <Bar dataKey="value" radius={8} maxBarSize={52}>
-                            {items.map((item) => <Cell key={item.label} fill={item === top ? BAR_TOP : BAR} />)}
-                        </Bar>
-                    </BarChart>
-                </ResponsiveContainer>
+                <Columns items={items} total={total} top={top} />
             </div>
 
             {/* Text alternative for screen readers */}

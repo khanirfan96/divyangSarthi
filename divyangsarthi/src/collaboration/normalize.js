@@ -1,46 +1,12 @@
 import { firstDefined, toNumber } from '../utils'
-import { LABEL_KEYS, TOTAL_ALIASES, VALUE_KEYS } from '../constant/constant'
+import { LABEL_KEYS, VALUE_KEYS } from '../constant/constant'
 
 const num = (value) => toNumber(value) ?? 0 // missing / non-numeric -> 0, never NaN or undefined
 const root = (raw) => (raw?.data && typeof raw.data === 'object' ? raw.data : raw ?? {})
 
 const humanize = (key) => String(key).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().replace(/^./, (c) => c.toUpperCase())
 
-/* ---------- B: summary ---------- */
-
-const ROLES = [
-  { key: 'institutes', label: 'Institutes', aliases: ['institutes', 'institute', 'totalinstitutes', 'institutecount'] },
-  { key: 'educators', label: 'Educators', aliases: ['educators', 'educator', 'totaleducators', 'educatorcount', 'teachers'] },
-  { key: 'parents', label: 'Parents', aliases: ['parents', 'parent', 'totalparents', 'parentcount'] },
-  { key: 'therapists', label: 'Therapists', aliases: ['therapists', 'therapist', 'totaltherapists', 'therapistcount'] },
-]
-
-// Merges a nested `roles` object / [{ role, count }] array into one flat, lower-cased lookup
-function flattenSummary(data) {
-  const out = { ...data }
-  for (const key of ['roles', 'roleCounts', 'roleWise']) {
-    const value = data[key]
-    if (Array.isArray(value)) value.forEach((i) => { out[i.role ?? i.name ?? i.label] = i.count ?? i.total ?? i.value })
-    else if (value && typeof value === 'object') Object.assign(out, value)
-  }
-  return Object.fromEntries(Object.entries(out).map(([k, v]) => [String(k).toLowerCase(), v]))
-}
-
-export function normalizeSummary(raw) {
-  const map = flattenSummary(root(raw))
-  const used = new Set(TOTAL_ALIASES)
-  const pick = (aliases) => { aliases.forEach((a) => used.add(a)); return num(firstDefined(...aliases.map((a) => map[a]))) }
-
-  const total = pick(TOTAL_ALIASES)
-  const roles = ROLES.map(({ key, label, aliases }) => ({ key, label, value: pick(aliases) }))
-  // any other numeric field the API returns becomes an extra card
-  const extras = Object.entries(map)
-    .filter(([key, value]) => !used.has(key) && !['roles', 'rolecounts', 'rolewise'].includes(key) && typeof value !== 'boolean' && toNumber(value) !== null)
-    .map(([key, value]) => ({ key, label: humanize(key), value: num(value) }))
-  return { total, roles: [...roles, ...extras] }
-}
-
-/* ---------- C: state-wise ----------
+/* ---------- state-wise ----------
    API shape: data = { "andhra pradesh": { Institute, Educator, Parent: { parentsWithOrganisation,
    parentsWithoutOrganisation }, Student, institutes: [...], individualEducators, speechTherapists, ... } } */
 const LOWER_WORDS = new Set(['and', 'of'])

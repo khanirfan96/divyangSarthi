@@ -1,3 +1,7 @@
-
 User-agent: *
 Allow: /
+
+# Directory filters create endless ?state=…&page=… combinations; keep only the base page indexed
+Disallow: /directory?
+
+Sitemap: https://www.divyangsarthi.in/sitemap.xml
