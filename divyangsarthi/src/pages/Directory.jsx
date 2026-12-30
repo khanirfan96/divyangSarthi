@@ -1,0 +1,79 @@
+import { getRouteApi } from '@tanstack/react-router'
+import { useDirectory } from '../hooks/useDirectory'
+import DataTable from '../components/DataTable'
+import DirectoryFilters from '../components/DirectoryFilters'
+import Pagination from '../components/Pagination'
+import StatusPanel from '../components/StatusPanel'
+import { DIRECTORY_TABS } from '../constant/constant'
+import PageHeader from '../components/PageHeader'
+import SegmentedControl from '../components/SegmentedControl'
+import Badge from '../components/Badge'
+import Dash from '../components/Dash'
+import { cardClass } from '../constant/constant'
+
+const route = getRouteApi('/directory')
+const dash = <Dash />
+
+const columnsByType = {
+    institutes: [
+        { key: 'name', header: 'Institute', cell: (r) => <span className="font-medium text-slate-900">{r.name ?? dash}</span> },
+        { key: 'location', header: 'Location' },
+        { key: 'contactPerson', header: 'Contact person' },
+        { key: 'phone', header: 'Phone', cell: (r) => (r.phone ? <a href={`tel:${r.phone}`} className="text-indigo-600 hover:underline">{r.phone}</a> : dash) },
+        { key: 'email', header: 'Email', cell: (r) => (r.email ? <a href={`mailto:${r.email}`} className="break-all text-indigo-600 hover:underline">{r.email}</a> : dash) },
+    ],
+}
+columnsByType.professionals = [
+    { ...columnsByType.institutes[0], header: 'Professional' },
+    { key: 'role', header: 'Role', cell: (r) => (r.role ? <Badge tone="indigo">{r.role}</Badge> : dash) },
+    ...columnsByType.institutes.slice(1),
+]
+
+// '' -> undefined removes the key from the URL
+const clean = (patch) => Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, value === '' ? undefined : value]))
+
+export default function Directory() {
+    const search = route.useSearch() // validated URL params: tab, state, district, role, search, page
+    const navigate = route.useNavigate()
+
+    const type = search.tab ?? 'institutes'
+    const query = {
+        type,
+        state: search.state ?? '',
+        district: search.district ?? '',
+        role: type === 'professionals' ? search.role ?? '' : '',
+        search: search.search ?? '',
+        page: search.page ?? 1,
+    }
+
+    const directory = useDirectory(query)
+    const loading = directory.status === 'loading'
+    const rows = directory.data?.rows ?? []
+
+    // Any filter change resets to page 1 (page is removed from the URL)
+    const onFilterChange = (patch, options) => navigate({ search: (prev) => ({ ...prev, ...clean(patch), page: undefined }), replace: options?.replace })
+    const onTabChange = (id) => navigate({ search: (prev) => ({ ...prev, tab: id === 'institutes' ? undefined : id, role: undefined, page: undefined }) })
+    const onPageChange = (page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })
+
+    return (
+        <section className="space-y-6">
+            <PageHeader eyebrow="Directory" title="Institute and professional directory" subtitle="Find institutes and professionals by location, role or name." />
+            <SegmentedControl name="dir" label="Directory type" items={DIRECTORY_TABS} value={type} onChange={onTabChange} />
+
+            <DirectoryFilters type={type} values={query} onChange={onFilterChange} />
+
+            <div id="dir-panel" role="tabpanel" aria-labelledby={`dir-tab-${type}`} className={`${cardClass} overflow-hidden`}>
+                {directory.status === 'error' ? (
+                    <div className="p-5"><StatusPanel status="error" error={directory.error} onRetry={directory.retry} /></div>
+                ) : directory.status === 'success' && rows.length === 0 ? (
+                    <div className="p-5"><StatusPanel status="success" empty /></div>
+                ) : (
+                    <>
+                        <DataTable caption={`${type} directory`} columns={columnsByType[type]} rows={rows} loading={loading} />
+                        <Pagination page={query.page} totalPages={directory.data?.totalPages} hasNext={Boolean(directory.data?.hasNext)} disabled={loading} onChange={onPageChange} />
+                    </>
+                )}
+            </div>
+        </section>
+    )
+}
