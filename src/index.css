@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Page banner decorations (components/PageBanner): `animate-float` bobs up and down, `animate-spin-slow` turns in place */
+@theme {
+  --animate-float: move5 3s linear infinite;
+  --animate-spin-slow: spin 12s linear infinite;
+
+  /* Light sweeping across the logo in the page loader (components/loader/Loading) */
+  --animate-shine: shine 1.6s ease-in-out infinite;
+  @keyframes shine {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+  }
+
+  @keyframes move5 {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+}
